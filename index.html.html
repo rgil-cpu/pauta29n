@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAUTA EN DIRECTO | Especial Electoral 29-N · Radio Intereconomía</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(239, 68, 68, 0.75); }
+            50% { opacity: 0.45; box-shadow: 0 0 2px rgba(239, 68, 68, 0.2); }
+        }
+        .on-air-dot {
+            animation: pulse-red 1.4s infinite ease-in-out;
+        }
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; box-shadow: 0 0 10px rgba(16, 185, 129, 0.8); }
+            50% { opacity: 0.5; box-shadow: 0 0 2px rgba(16, 185, 129, 0.2); }
+        }
+        .sync-dot {
+            animation: pulse-green 2s infinite ease-in-out;
+        }
+        .teleprompter-text {
+            line-height: 1.75;
+            letter-spacing: 0.01em;
+        }
+        [contenteditable="true"] {
+            border: 1px dashed rgba(56, 189, 248, 0.28);
+            border-radius: 0.375rem;
+            padding: 2px 6px;
+            transition: all 0.15s ease;
+            cursor: text;
+        }
+        [contenteditable="true"]:hover {
+            border-color: rgba(56, 189, 248, 0.75);
+            background-color: rgba(15, 23, 42, 0.75);
+        }
+        [contenteditable="true"]:focus {
+            outline: none;
+            border: 1px solid #38bdf8 !important;
+            background-color: rgba(2, 6, 23, 0.95) !important;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+        }
+        input[type="text"], input[type="url"], textarea, select {
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- BARRA SUPERIOR DE REALIZACIÓN + SINCRONIZACIÓN CLOUD EN TIEMPO REAL   -->
+    <!-- ===================================================================== -->
+    <header class="bg-slate-950 border-b border-slate-800 sticky top-0 z-50 shadow-2xl">
+        <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Identidad Programa + ON AIR -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-red-600/20 border border-red-500/50 px-3 py-1.5 rounded-lg">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 on-air-dot"></span>
+                    <span class="text-xs font-extrabold tracking-widest text-red-400 uppercase">EN DIRECTO</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span contenteditable="true" id="hdr-station" data-sync-path="station" oninput="handleEditableInput(this)" class="text-xs font-bold uppercase tracking-wider text-sky-400">Radio Intereconomía</span>
+                        <span class="text-slate-600">•</span>
+                        <span class="text-xs font-semibold text-slate-400">Presenta: <strong contenteditable="true" id="hdr-host" data-sync-path="host" oninput="handleEditableInput(this)" class="text-slate-200">Rubén Gil</strong></span>
+                    </div>
+                    <h1 contenteditable="true" id="hdr-title" data-sync-path="title" oninput="handleEditableInput(this)" class="text-base sm:text-xl font-black tracking-tight text-white leading-tight mt-0.5">
+                        ESPECIAL ELECTORAL 29-N | Escaleta & Realización
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Estado Cloud Sync + Sala + Reloj + Controles -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+
+                <!-- Indicador Estado Sincronización Nube -->
+                <div id="cloud-status-box" class="bg-emerald-950/60 border border-emerald-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                    <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 sync-dot"></span>
+                    <div>
+                        <div id="cloud-status-text" class="text-[11px] font-extrabold text-emerald-300 tracking-wide uppercase">● CONECTANDO NUBE...</div>
+                        <div class="text-[10px] text-slate-400 font-mono-tech flex items-center gap-2">
+                            <span id="online-peers-count">1 puesto activo</span>
+                            <span>•</span>
+                            <span id="last-sync-time">Sincronizando...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selector / Identificador de Sala Compartida -->
+                <div class="bg-slate-900 border border-slate-700 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <label for="room-id-input" class="text-[10px] font-extrabold uppercase text-sky-400">Sala:</label>
+                    <input type="text" id="room-id-input" value="intereconomia-29n"
+                        class="w-32 sm:w-36 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono-tech font-bold text-white"
+                        title="Identificador de sala compartida">
+                    <button onclick="switchRoomFromInput()" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold transition" title="Cambiar o unirte a esta sala">
+                        Unirse
+                    </button>
+                    <button onclick="copyRoomLink(this)" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold transition flex items-center gap-1" title="Copiar enlace directo de esta sala para compartir">
+                        <span>🔗</span>
+                        <span class="hidden sm:inline">Copiar enlace de sala</span>
+                    </button>
+                </div>
+
+                <!-- Reloj Master Broadcast -->
+                <div class="bg-slate-900 border border-slate-700/80 px-3 py-1.5 rounded-xl flex items-center gap-2.5 shadow-inner">
+                    <div class="text-right hidden md:block">
+                        <div class="text-[9px] uppercase tracking-widest text-slate-400 font-bold">Realización</div>
+                        <div id="live-date" class="text-[10px] text-slate-300 font-medium">29 NOV</div>
+                    </div>
+                    <div id="live-clock" class="font-mono-tech text-lg sm:text-xl font-extrabold text-emerald-400 tracking-wider">
+                        20:00:00
+                    </div>
+                </div>
+
+                <!-- Exportar JSON -->
+                <button onclick="exportJSON()" title="Descargar copia de seguridad JSON" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-300 flex items-center gap-1 transition">
+                    <span>⬇️</span>
+                    <span class="hidden xl:inline">Exportar JSON</span>
+                </button>
+
+                <!-- Restaurar guion original -->
+                <button onclick="openResetModal()" title="Restaurar guion original en la nube" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-800 text-xs font-bold text-slate-400 hover:text-rose-300 flex items-center gap-1 transition">
+                    <span>↺</span>
+                    <span class="hidden xl:inline">Restaurar guion original</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- NAVEGACIÓN DE LAS 4 PESTAÑAS OBLIGATORIAS                         -->
+        <!-- ================================================================= -->
+        <nav class="max-w-[1680px] mx-auto px-3 sm:px-6 pt-1 pb-0 overflow-x-auto">
+            <div class="flex gap-1.5 min-w-max">
+                <button onclick="switchTab('guion')" id="nav-guion" class="tab-btn px-4 sm:px-6 py-3 rounded-t-xl font-extrabold text-xs sm:text-sm tracking-wide uppercase flex items-center gap-2 border-t-2 border-x border-sky-400 bg-slate-900 text-white shadow-lg">
+                    <span>📑</span> GUION GENERAL
+                </button>
+                <button onclick="switchTab('estudio')" id="nav-estudio" class="tab-btn px-4 sm:px-6 py-3 rounded-t-xl font-bold text-xs sm:text-sm tracking-wide uppercase flex items-center gap-2 border-t-2 border-x border-transparent bg-slate-950/60 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">
+                    <span>🎙️</span> EN ESTUDIO
+                    <span id="badge-temas" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-slate-800 text-slate-300 font-mono-tech">0/11</span>
+                </button>
+                <button onclick="switchTab('conexiones')" id="nav-conexiones" class="tab-btn px-4 sm:px-6 py-3 rounded-t-xl font-bold text-xs sm:text-sm tracking-wide uppercase flex items-center gap-2 border-t-2 border-x border-transparent bg-slate-950/60 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">
+                    <span>📡</span> CONEXIONES
+                    <span id="badge-conexiones" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-amber-500/20 text-amber-300 font-mono-tech">6</span>
+                </button>
+                <button onclick="switchTab('sedes')" id="nav-sedes" class="tab-btn px-4 sm:px-6 py-3 rounded-t-xl font-bold text-xs sm:text-sm tracking-wide uppercase flex items-center gap-2 border-t-2 border-x border-transparent bg-slate-950/60 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">
+                    <span>🏛️</span> SEDES
+                    <span id="badge-sedes" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-emerald-500/20 text-emerald-300 font-mono-tech">Directos + Señales</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENEDOR PRINCIPAL DE PESTAÑAS                                      -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-6 py-6">
+
+        <!-- ***************************************************************** -->
+        <!-- PESTAÑA 1: GUION GENERAL                                          -->
+        <!-- ***************************************************************** -->
+        <section id="tab-guion" class="space-y-6">
+
+            <!-- Índice rápido -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <span class="text-slate-400 uppercase px-2">Acceso rápido:</span>
+                    <a href="#tramo-1" class="px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25">20:00h Tramo 1 (Sondeos)</a>
+                    <a href="#panel-participacion" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">📊 Participación 18h</a>
+                    <a href="#panel-sondeos" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25">🗳️ Sondeos 1 y 2</a>
+                    <a href="#tramo-2" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25">21:00h Tramo 2 (Escrutinio)</a>
+                    <a href="#resumen-noche" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">🕒 Mapa de la Noche</a>
+                </div>
+                <span class="text-[11px] text-emerald-300 font-semibold px-2">☁️ Edición colaborativa en vivo: todos los puestos ven los cambios al instante</span>
+            </div>
+
+            <!-- TRAMO 1: 20:00 A 21:00 H -->
+            <div id="tramo-1" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="bg-gradient-to-r from-sky-900/80 via-slate-900 to-slate-900 border-b border-slate-800 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span contenteditable="true" id="t1-badge" data-sync-path="t1Badge" oninput="handleEditableInput(this)" class="font-mono-tech text-sm font-extrabold bg-sky-500 text-slate-950 px-3 py-1 rounded-lg">20:00 – 21:00 H</span>
+                        <h2 contenteditable="true" id="t1-title" data-sync-path="t1Title" oninput="handleEditableInput(this)" class="text-lg sm:text-xl font-black text-white uppercase tracking-tight">Tramo 1: Cierre de urnas y primeros sondeos</h2>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="text" id="t1-faldon" data-sync-path="t1Faldon" value="CIERRAN LAS URNAS: ARRANCA EL ESCRUTINIO | PARTICIPACIÓN: XX%" oninput="handleInputSync(this)"
+                            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono-tech font-bold text-amber-200 w-72 sm:w-[440px]">
+                        <button onclick="copyText(document.getElementById('t1-faldon').value, this)" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white transition">
+                            📋 Copiar Faldón
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    <!-- Entradilla 20:00h EDITABLE -->
+                    <div class="bg-slate-950 border-l-4 border-sky-400 rounded-r-xl p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span contenteditable="true" id="t1-cue-label" data-sync-path="t1CueLabel" oninput="handleEditableInput(this)" class="text-xs font-extrabold uppercase tracking-wider text-sky-400">🎙️ 20:00 H · Apertura (Rubén Gil) — Entradilla</span>
+                            <span class="text-[11px] font-mono-tech text-slate-500">TELEPROMPTER EN NUBE</span>
+                        </div>
+                        <div contenteditable="true" id="t1-cue-text" data-sync-path="t1CueText" oninput="handleEditableInput(this)" class="teleprompter-text text-base sm:text-lg text-slate-100 font-medium">
+                            «Son las ocho de la tarde, siete en Canarias. Cierran en este instante los colegios electorales en toda España. Arranca en Radio Intereconomía el especial informativo de estas elecciones generales del 29-N. Una noche decisiva en la que vamos a analizar al minuto qué país sale de las urnas, cómo reaccionan los mercados y qué escenario político y económico se abre a partir de mañana. En unos instantes conocemos los primeros sondeos a pie de urna, nos vamos en directo a las sedes de los principales partidos y abrimos nuestra mesa de análisis aquí en el estudio.»
+                        </div>
+                    </div>
+
+                    <!-- Avance rápido 20:05 h y 20:10 h -->
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span contenteditable="true" id="t1-card1-time" data-sync-path="t1Card1Time" oninput="handleEditableInput(this)" class="font-mono-tech text-xs font-bold text-emerald-400">20:05 H · RONDA DE CONEXIONES SEDES</span>
+                                <button onclick="switchTab('sedes')" class="text-[11px] uppercase font-bold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">Ir a Sedes ↗</button>
+                            </div>
+                            <h3 contenteditable="true" id="t1-card1-title" data-sync-path="t1Card1Title" oninput="handleEditableInput(this)" class="font-bold text-white text-sm">Primera ronda en directo con redactoras</h3>
+                            <p contenteditable="true" id="t1-card1-desc" data-sync-path="t1Card1Desc" oninput="handleEditableInput(this)" class="text-xs text-slate-300 leading-relaxed">Conexión tras conocerse los sondeos: Paloma Arnaldos (PP - Génova), Nerea Echarri (PSOE - Ferraz) y Estefanía Muñiz (VOX - Bambú).</p>
+                        </div>
+
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span contenteditable="true" id="t1-card2-time" data-sync-path="t1Card2Time" oninput="handleEditableInput(this)" class="font-mono-tech text-xs font-bold text-purple-400">20:10 – 21:00 H · MESA DE DEBATE EN ESTUDIO</span>
+                                <button onclick="switchTab('estudio')" class="text-[11px] uppercase font-bold px-2.5 py-1 rounded bg-purple-500/20 text-purple-300 hover:bg-purple-500/30">Ir a Estudio ↗</button>
+                            </div>
+                            <h3 contenteditable="true" id="t1-card2-title" data-sync-path="t1Card2Title" oninput="handleEditableInput(this)" class="font-bold text-white text-sm">Análisis de sondeos y primer bloque económico</h3>
+                            <p contenteditable="true" id="t1-card2-desc" data-sync-path="t1Card2Desc" oninput="handleEditableInput(this)" class="text-xs text-slate-300 leading-relaxed">Rubén García Quismondo, David Henche, José Ramón Álvarez y Antonio Díaz Morales. Debate: Bolsa/Ibex, Prioridades económicas, Vivienda, Deuda y Empleo.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 20:03 H: PARTICIPACIÓN OFICIAL 18:00 H -->
+            <div id="panel-participacion" class="bg-slate-900 border border-amber-500/40 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase">20:03 H · Dato Oficial</span>
+                            <h3 contenteditable="true" id="part-title" data-sync-path="partTitle" oninput="handleEditableInput(this)" class="text-base sm:text-lg font-black text-white">PARTICIPACIÓN OFICIAL 18:00 H (Comparativa 2023: 53,13%)</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Al modificar el dato en vivo, se sincroniza en todos los ordenadores y se actualiza automáticamente el faldón.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 flex items-center gap-2">
+                            <label class="text-xs font-bold text-slate-400 uppercase">29-N (18h):</label>
+                            <input type="text" id="part-18-val" data-sync-path="part18Val" value="54,20" oninput="updateParticipation()" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono-tech font-extrabold text-amber-300 text-base">
+                            <span class="font-bold text-amber-300">%</span>
+                        </div>
+
+                        <div class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 flex items-center gap-2">
+                            <label class="text-xs font-bold text-slate-400 uppercase">Dif. vs 2023:</label>
+                            <input type="text" id="part-18-diff" data-sync-path="part18Diff" value="+1,07 pts" oninput="updateParticipation()" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono-tech font-bold text-emerald-400 text-sm">
+                        </div>
+
+                        <button onclick="copyParticipationFaldon(this)" class="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
+                            <span>📋</span> Copiar Faldón Participación
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3 bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] uppercase font-bold text-slate-500">Faldón auto-generado (editable):</span>
+                    <input type="text" id="part-faldon-custom" data-sync-path="partFaldonCustom" oninput="handleInputSync(this)"
+                        class="flex-1 min-w-[260px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1 font-mono-tech text-xs sm:text-sm text-amber-200 font-bold">
+                </div>
+            </div>
+
+            <!-- TABLAS SINCRONIZADAS DE SONDEOS 1 Y 2 -->
+            <div id="panel-sondeos" class="grid lg:grid-cols-2 gap-6">
+                
+                <!-- SONDEO 1 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                    <div class="bg-indigo-950/70 border-b border-slate-800 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span contenteditable="true" id="s1-label" data-sync-path="s1Label" oninput="handleEditableInput(this)" class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">Sondeo 1 (Principal / A pie de urna)</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-xs text-slate-400">Fuente:</span>
+                                <input type="text" id="sondeo1-source" data-sync-path="sondeo1Source" value="GAD3 / FORTA" oninput="handleInputSync(this)" class="bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-xs font-bold text-white w-44">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-mono-tech bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">May. Abs: <strong contenteditable="true" id="s1-maj" data-sync-path="s1Maj" oninput="handleEditableInput(this)" class="text-white">176</strong></span>
+                            <button onclick="addSondeoRow(1)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition" title="Añadir partido">
+                                +
+                            </button>
+                            <button onclick="copySondeoFaldon(1, this)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                                📋 Faldón General
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3 overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                                    <th class="py-2 px-2">Partido</th>
+                                    <th class="py-2 px-2 text-center">Escaños (Horquilla)</th>
+                                    <th class="py-2 px-2 text-center">% Voto</th>
+                                    <th class="py-2 px-1 text-center w-20">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-sondeo1" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SONDEO 2 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                    <div class="bg-cyan-950/70 border-b border-slate-800 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span contenteditable="true" id="s2-label" data-sync-path="s2Label" oninput="handleEditableInput(this)" class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Sondeo 2 (Segundo sondeo / Contraste)</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-xs text-slate-400">Fuente:</span>
+                                <input type="text" id="sondeo2-source" data-sync-path="sondeo2Source" value="Sigma Dos / El Mundo" oninput="handleInputSync(this)" class="bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-xs font-bold text-white w-44">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-mono-tech bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">May. Abs: <strong contenteditable="true" id="s2-maj" data-sync-path="s2Maj" oninput="handleEditableInput(this)" class="text-white">176</strong></span>
+                            <button onclick="addSondeoRow(2)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition" title="Añadir partido">
+                                +
+                            </button>
+                            <button onclick="copySondeoFaldon(2, this)" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+                                📋 Faldón General
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3 overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                                    <th class="py-2 px-2">Partido</th>
+                                    <th class="py-2 px-2 text-center">Escaños (Horquilla)</th>
+                                    <th class="py-2 px-2 text-center">% Voto</th>
+                                    <th class="py-2 px-1 text-center w-20">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-sondeo2" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRAMO 2: A PARTIR DE LAS 21:00 H (ESCRUTINIO) -->
+            <div id="tramo-2" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border-b border-slate-800 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span contenteditable="true" id="t2-badge" data-sync-path="t2Badge" oninput="handleEditableInput(this)" class="font-mono-tech text-sm font-extrabold bg-emerald-500 text-slate-950 px-3 py-1 rounded-lg">DESDE 21:00 H</span>
+                        <h2 contenteditable="true" id="t2-title" data-sync-path="t2Title" oninput="handleEditableInput(this)" class="text-lg sm:text-xl font-black text-white uppercase tracking-tight">Tramo 2: Arranca el Escrutinio Oficial</h2>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="text" id="t2-faldon" data-sync-path="t2Faldon" value="ESPECIAL ELECTORAL 29-N | AVANCE DEL ESCRUTINIO EN DIRECTO" oninput="handleInputSync(this)"
+                            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono-tech font-bold text-amber-200 w-72 sm:w-96">
+                        <button onclick="copyText(document.getElementById('t2-faldon').value, this)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white transition">
+                            📋 Copiar Faldón
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-6">
+                    <!-- Entradilla 21:00h EDITABLE -->
+                    <div class="bg-slate-950 border-l-4 border-emerald-400 rounded-r-xl p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span contenteditable="true" id="t2-cue-label" data-sync-path="t2CueLabel" oninput="handleEditableInput(this)" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🎙️ 21:00 H · Apertura Tramo 2 (Rubén Gil) — Entradilla</span>
+                            <span class="text-[11px] font-mono-tech text-slate-500">TELEPROMPTER EN NUBE</span>
+                        </div>
+                        <div contenteditable="true" id="t2-cue-text" data-sync-path="t2CueText" oninput="handleEditableInput(this)" class="teleprompter-text text-base sm:text-lg text-slate-100 font-medium">
+                            «Son las nueve de la noche en la península, las ocho en Canarias. Dejamos atrás las encuestas y entramos de lleno en la hora de la verdad: comienza el escrutinio oficial del 29-N. A partir de este momento empiezan a llegar los primeros votos reales desde las mesas electorales de toda España. Vamos a seguir paso a paso cada avance del recuento —al 25, al 50, al 75 y hasta el resultado definitivo—, volveremos en directo a las sedes de los partidos, escucharemos las valoraciones de los líderes y conectaremos con nuestros analistas y emisoras para medir el pulso real de esta noche electoral.»
+                        </div>
+                    </div>
+
+                    <!-- Enlace de directo de la herramienta -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+                            <span class="text-xs font-extrabold text-emerald-400 uppercase whitespace-nowrap">🔗 Enlace de directo de la herramienta:</span>
+                            <input type="url" id="t2-stream-url" data-sync-path="t2StreamUrl" value="" placeholder="https://resultados.generales29n.es / YouTube directo..." oninput="handleInputSync(this)"
+                                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono-tech text-sky-300">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openCustomUrl(document.getElementById('t2-stream-url').value)" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">🔗 Abrir ↗</button>
+                            <button onclick="copyText(document.getElementById('t2-stream-url').value, this)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">📋 Copiar URL</button>
+                        </div>
+                    </div>
+
+                    <!-- TABLA SINCRONIZADA DE EVOLUCIÓN DEL ESCRUTINIO PROVISIONAL -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-base font-black text-white uppercase">📊 Evolución del Escrutinio Provisional (En Vivo)</h3>
+                                <p class="text-xs text-slate-400">Todos los puestos ven los cortes de escaños en directo conforme los actualiza producción.</p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl">
+                                    <span class="text-xs font-bold text-emerald-400 uppercase">Escrutado actual:</span>
+                                    <input type="text" id="escrutinio-actual-pct" data-sync-path="escrutinioActualPct" value="25,4%" oninput="handleInputSync(this)" class="w-20 bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-center font-mono-tech font-extrabold text-emerald-300 text-sm">
+                                </div>
+                                <button onclick="addEscrutinioRow()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                                    + Añadir Corte
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[780px]">
+                                <thead>
+                                    <tr class="text-[11px] uppercase text-slate-400 bg-slate-900 border-b border-slate-800">
+                                        <th class="py-2.5 px-3">Corte Escrutinio</th>
+                                        <th class="py-2.5 px-2 text-center text-sky-400">PP</th>
+                                        <th class="py-2.5 px-2 text-center text-red-400">PSOE</th>
+                                        <th class="py-2.5 px-2 text-center text-lime-400">VOX</th>
+                                        <th class="py-2.5 px-2 text-center text-slate-300">Otros</th>
+                                        <th class="py-2.5 px-3 text-right">Faldón & Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-escrutinio" class="divide-y divide-slate-800 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAPA RESUMEN DE LA ESCALETA (20:00 A 22:35 H) -->
+            <div id="resumen-noche" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="text-base sm:text-lg font-black text-white uppercase flex items-center gap-2">
+                        <span>🕒</span> Mapa Resumen de la Escaleta (20:00 a 22:35 h)
+                    </h3>
+                    <button onclick="addMapaItem()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">
+                        + Añadir Hito Horario
+                    </button>
+                </div>
+                <div id="mapa-noche-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- ***************************************************************** -->
+        <!-- PESTAÑA 2: EN ESTUDIO                                             -->
+        <!-- ***************************************************************** -->
+        <section id="tab-estudio" class="hidden space-y-6">
+            
+            <!-- CONTERTULIOS Y ANALISTAS EN ESTUDIO -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h2 class="text-lg font-black text-white uppercase tracking-tight flex items-center gap-2">
+                            <span>🎙️</span> Analistas en Estudio (Sincronizados en Vivo)
+                        </h2>
+                        <p class="text-xs text-slate-400">Haz clic encima del <strong>Nombre</strong> o del bloque <strong>Cargo / Perfil profesional (Editable)</strong>; se actualizará al instante en todos los puestos.</p>
+                    </div>
+                    <button onclick="addContertulio()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-1.5">
+                        <span>+</span> Añadir tertuliano / analista
+                    </button>
+                </div>
+                <div id="contertulios-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+
+            <!-- PREGUNTAS DE ARRANQUE DE MESA (20:10 H Y 21:00 H) -->
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="bg-gradient-to-br from-sky-950/90 to-slate-900 border border-sky-500/40 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span contenteditable="true" id="arranque1-badge" data-sync-path="arranque1Badge" oninput="handleEditableInput(this)" class="font-mono-tech text-xs font-extrabold bg-sky-500 text-slate-950 px-2.5 py-0.5 rounded">ARRANQUE MESA · 20:10 H</span>
+                        <button onclick="copyText(document.getElementById('arranque1-q').innerText, this)" class="text-xs font-bold text-sky-300 hover:text-white bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700">📋 Copiar</button>
+                    </div>
+                    <p contenteditable="true" id="arranque1-q" data-sync-path="arranque1Q" oninput="handleEditableInput(this)" class="text-base sm:text-lg font-extrabold text-white">«¿Primera valoración de estos sondeos y del dato de participación?»</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-emerald-950/90 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span contenteditable="true" id="arranque2-badge" data-sync-path="arranque2Badge" oninput="handleEditableInput(this)" class="font-mono-tech text-xs font-extrabold bg-emerald-500 text-slate-950 px-2.5 py-0.5 rounded">ARRANQUE MESA · 21:00 H</span>
+                        <button onclick="copyText(document.getElementById('arranque2-q').innerText, this)" class="text-xs font-bold text-emerald-300 hover:text-white bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700">📋 Copiar</button>
+                    </div>
+                    <p contenteditable="true" id="arranque2-q" data-sync-path="arranque2Q" oninput="handleEditableInput(this)" class="text-base sm:text-lg font-extrabold text-white">«¿Primera valoración de este comienzo del escrutinio?»</p>
+                </div>
+            </div>
+
+            <!-- LAYOUT PRINCIPAL: BLOQUES DE DEBATE (11 BLOQUES) + BLOC DE NOTAS COMPARTIDO -->
+            <div class="grid lg:grid-cols-3 gap-6 items-start">
+                
+                <!-- COLUMNA IZQUIERDA (2/3): BLOQUES DE DEBATE -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-black text-white uppercase">📋 Bloques de Debate (20:20–21:00 h y 21:00+ h)</h3>
+                            <span id="temas-progress-text" class="text-xs font-mono-tech font-bold text-sky-400">0 de 11 tratados</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button onclick="resetTemas()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 font-bold">Desmarcar todos</button>
+                            <button onclick="addTema()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shadow transition">
+                                + Añadir tema de debate
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="temas-list" class="space-y-4"></div>
+                </div>
+
+                <!-- COLUMNA DERECHA (1/3): BLOC DE NOTAS COMPARTIDO EN TIEMPO REAL -->
+                <div class="lg:sticky lg:top-32 bg-slate-900 border border-amber-500/40 rounded-2xl p-4 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black uppercase text-amber-300 flex items-center gap-2">
+                            <span>📝</span> Bloc de Notas Compartido en Vivo
+                        </h3>
+                        <button onclick="copyNotes(this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold text-amber-200 border border-slate-700 transition">
+                            📋 Copiar Notas
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400">Cualquier nota que escribas aquí aparece en tiempo real en la pantalla del locutor y realización:</p>
+                    <textarea id="studio-notes" data-sync-path="studioNotes" rows="18" oninput="handleInputSync(this)" placeholder="Ej:
+- Quismondo: alerta sobre prima de riesgo y déficit...
+- Henche: destaca el dato de participación urbana...
+- Pendiente dar réplica a Álvarez sobre SEPI/Telefónica..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 leading-relaxed resize-y"></textarea>
+                    <div class="flex justify-between items-center text-[11px] text-slate-500">
+                        <span>☁️ Sincronizado en la nube en tiempo real</span>
+                        <button onclick="clearNotes()" class="text-rose-400 hover:underline">Borrar notas</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ***************************************************************** -->
+        <!-- PESTAÑA 3: CONEXIONES (CASA Y EMISORAS)                            -->
+        <!-- ***************************************************************** -->
+        <section id="tab-conexiones" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
+                        <span>📡</span> Conexiones Externas (Invitados en Casa y Emisoras)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Control de línea sincronizado: cuando producción cambia el estado a <strong>"Listo / En espera"</strong> o <strong>"En antena"</strong>, el locutor lo ve al instante.</p>
+                </div>
+                <button onclick="addConnectionCard()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
+                    <span>+</span> Añadir conexión / invitado
+                </button>
+            </div>
+
+            <div id="conexiones-list" class="grid md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ***************************************************************** -->
+        <!-- PESTAÑA 4: SEDES (DIRECTOS REDACTORAS + COMPARECENCIAS)           -->
+        <!-- ***************************************************************** -->
+        <section id="tab-sedes" class="hidden space-y-8">
+            
+            <!-- SECCIÓN 1: DIRECTOS CON LAS SEDES -->
+            <div class="space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Sección 1 · Directos desde Sedes</span>
+                        <h2 class="text-lg sm:text-xl font-black text-white uppercase mt-0.5">🏛️ Directos con Redactoras en Sedes de Partidos</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Edita titulares, estado de conexión o frases de paso; sincronización inmediata entre puestos.</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="copyText('RONDA DE SEDES EN DIRECTO | PP · PSOE · VOX', this)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+                            📋 Faldón Ronda
+                        </button>
+                        <button onclick="addSedeDirecto()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                            <span>+</span> Añadir sede
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sedes-directos-grid" class="grid lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <!-- SECCIÓN 2: COMPARECENCIAS DE CANDIDATOS -->
+            <div class="space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Sección 2 · Señales Institucionales y Ruedas de Prensa</span>
+                        <h2 class="text-lg sm:text-xl font-black text-white uppercase mt-0.5">🎤 Comparecencias de Candidatos</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Cuando producción pega una URL de YouTube/señal en directo, aparece al instante en realización y locutorio.</p>
+                    </div>
+                    <button onclick="addComparecencia()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <span>+</span> Añadir comparecencia
+                    </button>
+                </div>
+
+                <div id="comparecencias-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA RESTAURAR GUION ORIGINAL -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-400">
+                <span class="text-2xl">⚠️</span>
+                <h3 class="text-lg font-black text-white uppercase">¿Restaurar guion original?</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Esta acción sobrescribirá los datos de la sala actual (<strong id="reset-modal-room" class="text-sky-300 font-mono-tech"></strong>) en la nube y volverá a cargar la escaleta original del 29-N en todos los ordenadores conectados.
+            </p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                    Cancelar
+                </button>
+                <button onclick="executeCloudReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">
+                    Sí, restaurar en la nube
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE CONFIRMACIÓN VISUAL -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-emerald-500 text-slate-950 font-extrabold px-4 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 text-sm">
+        <span>✅</span>
+        <span id="toast-msg">Sincronizado</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO FIREBASE FIRESTORE + LÓGICA DE SINCRONIZACIÓN EN TIEMPO REAL   -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            updateDoc,
+            onSnapshot,
+            collection,
+            serverTimestamp,
+            deleteField
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // DATOS INICIALES COMPLETOS DEL GUION 29-N
+        // =========================================================================
+        const defaultData = {
+            station: 'Radio Intereconomía',
+            host: 'Rubén Gil',
+            title: 'ESPECIAL ELECTORAL 29-N | Escaleta & Realización',
+            t1Badge: '20:00 – 21:00 H',
+            t1Title: 'Tramo 1: Cierre de urnas y primeros sondeos',
+            t1Faldon: 'CIERRAN LAS URNAS: ARRANCA EL ESCRUTINIO | PARTICIPACIÓN: XX%',
+            t1CueLabel: '🎙️ 20:00 H · Apertura (Rubén Gil) — Entradilla',
+            t1CueText: '«Son las ocho de la tarde, siete en Canarias. Cierran en este instante los colegios electorales en toda España. Arranca en Radio Intereconomía el especial informativo de estas elecciones generales del 29-N. Una noche decisiva en la que vamos a analizar al minuto qué país sale de las urnas, cómo reaccionan los mercados y qué escenario político y económico se abre a partir de mañana. En unos instantes conocemos los primeros sondeos a pie de urna, nos vamos en directo a las sedes de los principales partidos y abrimos nuestra mesa de análisis aquí en el estudio.»',
+            t1Card1Time: '20:05 H · RONDA DE CONEXIONES SEDES',
+            t1Card1Title: 'Primera ronda en directo con redactoras',
+            t1Card1Desc: 'Conexión tras conocerse los sondeos: Paloma Arnaldos (PP - Génova), Nerea Echarri (PSOE - Ferraz) y Estefanía Muñiz (VOX - Bambú).',
+            t1Card2Time: '20:10 – 21:00 H · MESA DE DEBATE EN ESTUDIO',
+            t1Card2Title: 'Análisis de sondeos y primer bloque económico',
+            t1Card2Desc: 'Rubén García Quismondo, David Henche, José Ramón Álvarez y Antonio Díaz Morales. Debate: Bolsa/Ibex, Prioridades económicas, Vivienda, Deuda y Empleo.',
+
+            partTitle: 'PARTICIPACIÓN OFICIAL 18:00 H (Comparativa 2023: 53,13%)',
+            part18Val: '54,20',
+            part18Diff: '+1,07 pts',
+            partFaldonCustom: 'PARTICIPACIÓN 18:00 H: 54,20% (2023: 53,13% | +1,07 pts)',
+
+            s1Label: 'Sondeo 1 (Principal / A pie de urna)',
+            sondeo1Source: 'GAD3 / FORTA',
+            s1Maj: '176',
+            sondeo1: [
+                { party: 'PP', color: 'bg-sky-500', seats: '142 - 146', pct: '34,5%' },
+                { party: 'PSOE', color: 'bg-red-500', seats: '112 - 116', pct: '27,8%' },
+                { party: 'VOX', color: 'bg-lime-500', seats: '36 - 40', pct: '13,2%' },
+                { party: 'Frente Amplio', color: 'bg-pink-500', seats: '16 - 19', pct: '8,4%' },
+                { party: 'Podemos', color: 'bg-purple-500', seats: '4 - 6', pct: '3,9%' },
+                { party: 'ERC', color: 'bg-amber-400', seats: '7 - 8', pct: '2,1%' },
+                { party: 'Junts', color: 'bg-teal-400', seats: '7 - 8', pct: '1,9%' },
+                { party: 'PNV', color: 'bg-emerald-500', seats: '5 - 6', pct: '1,3%' },
+                { party: 'Coalición Canaria', color: 'bg-yellow-400', seats: '1 - 2', pct: '0,5%' },
+                { party: 'Otros / Resto', color: 'bg-slate-400', seats: '10 - 12', pct: '6,4%' }
+            ],
+
+            s2Label: 'Sondeo 2 (Segundo sondeo / Contraste)',
+            sondeo2Source: 'Sigma Dos / El Mundo',
+            s2Maj: '176',
+            sondeo2: [
+                { party: 'PP', color: 'bg-sky-500', seats: '139 - 144', pct: '33,9%' },
+                { party: 'PSOE', color: 'bg-red-500', seats: '114 - 118', pct: '28,2%' },
+                { party: 'VOX', color: 'bg-lime-500', seats: '38 - 42', pct: '13,6%' },
+                { party: 'Frente Amplio', color: 'bg-pink-500', seats: '15 - 18', pct: '8,1%' },
+                { party: 'Podemos', color: 'bg-purple-500', seats: '4 - 6', pct: '4,1%' },
+                { party: 'ERC', color: 'bg-amber-400', seats: '7', pct: '2,0%' },
+                { party: 'Junts', color: 'bg-teal-400', seats: '7', pct: '1,8%' },
+                { party: 'PNV', color: 'bg-emerald-500', seats: '5', pct: '1,2%' },
+                { party: 'Coalición Canaria', color: 'bg-yellow-400', seats: '1', pct: '0,5%' },
+                { party: 'Otros / Resto', color: 'bg-slate-400', seats: '11', pct: '6,6%' }
+            ],
+
+            t2Badge: 'DESDE 21:00 H',
+            t2Title: 'Tramo 2: Arranca el Escrutinio Oficial',
+            t2Faldon: 'ESPECIAL ELECTORAL 29-N | AVANCE DEL ESCRUTINIO EN DIRECTO',
+            t2CueLabel: '🎙️ 21:00 H · Apertura Tramo 2 (Rubén Gil) — Entradilla',
+            t2CueText: '«Son las nueve de la noche en la península, las ocho en Canarias. Dejamos atrás las encuestas y entramos de lleno en la hora de la verdad: comienza el escrutinio oficial del 29-N. A partir de este momento empiezan a llegar los primeros votos reales desde las mesas electorales de toda España. Vamos a seguir paso a paso cada avance del recuento —al 25, al 50, al 75 y hasta el resultado definitivo—, volveremos en directo a las sedes de los partidos, escucharemos las valoraciones de los líderes y conectaremos con nuestros analistas y emisoras para medir el pulso real de esta noche electoral.»',
+            t2StreamUrl: '',
+            escrutinioActualPct: '25,4%',
+            escrutinio: [
+                { label: 'Al 25 %', pp: '144', psoe: '115', vox: '38', otros: '53' },
+                { label: 'Al 50 %', pp: '143', psoe: '116', vox: '39', otros: '52' },
+                { label: 'Al 75 %', pp: '', psoe: '', vox: '', otros: '' },
+                { label: 'Al 95 %+ Definitivo', pp: '', psoe: '', vox: '', otros: '' }
+            ],
+
+            mapaNoche: [
+                { time: '20:00 – 20:10 H', title: 'Apertura + Sondeos + Sedes', desc: 'Entradilla Rubén Gil, lectura de sondeos y participación 18h. Primera ronda con Paloma Arnaldos (PP), Nerea Echarri (PSOE) y Estefanía Muñiz (VOX).' },
+                { time: '20:10 – 21:00 H', title: 'Tertulia en Estudio (Tramo 1)', desc: 'Valoración de sondeos y participación con los 4 analistas. Bloques: Bolsa/Ibex, Prioridades económicas, Vivienda, Deuda y Empleo.' },
+                { time: '21:00 – 22:00 H', title: 'Escrutinio + Sedes + Pin', desc: 'Entradilla 21:00h. Avances escrutinio (25% / 50%). Ronda sedes. 21:25h: José Ramón Pin Arboledas (IESE). Debate El Peso del Estado en el Ibex.' },
+                { time: '22:00 – 22:35+ H', title: 'Sociología + Emisoras + Líderes', desc: '22:00h: Juan Díez Nicolás · 22:15h: Emisoras (Salamanca, Valladolid, Valencia) · 22:35h: Enrique Cocero · Comparecencias de candidatos.' }
+            ],
+
+            contertulios: [
+                { id: 'c1', name: 'Rubén García Quismondo', role: 'Haz clic para escribir cargo o perfil del analista...', notes: 'Seguimiento mercados, Ibex y deuda pública.', status: 'En mesa' },
+                { id: 'c2', name: 'David Henche', role: 'Haz clic para escribir cargo o perfil del analista...', notes: 'Análisis fiscal, empresa y productividad.', status: 'En mesa' },
+                { id: 'c3', name: 'José Ramón Álvarez', role: 'Haz clic para escribir cargo o perfil del analista...', notes: 'Claves de gobernabilidad, pactos y SEPI.', status: 'En mesa' },
+                { id: 'c4', name: 'Antonio Díaz Morales', role: 'Haz clic para escribir cargo o perfil del analista...', notes: 'Análisis económico, vivienda y pensiones.', status: 'En mesa' }
+            ],
+
+            arranque1Badge: 'ARRANQUE MESA · 20:10 H',
+            arranque1Q: '«¿Primera valoración de estos sondeos y del dato de participación?»',
+            arranque2Badge: 'ARRANQUE MESA · 21:00 H',
+            arranque2Q: '«¿Primera valoración de este comienzo del escrutinio?»',
+
+            temas: [
+                {
+                    id: 't1',
+                    tramo: '20:20–21:00 H',
+                    title: 'Bolsa y Mercados Financieros (Ibex 35)',
+                    faldon: 'BOLSA Y MERCADOS FINANCIEROS | REACCIÓN DEL IBEX 35 TRAS EL 29-N',
+                    question: '¿Cómo van a abrir mañana lunes los mercados financieros, el Ibex 35 y la prima de riesgo española según el escenario de gobernabilidad que dibujan las urnas?',
+                    context: 'Sensibilidad de los inversores internacionales ante la estabilidad parlamentaria, seguridad jurídica y previsibilidad fiscal del próximo Ejecutivo.',
+                    done: false
+                },
+                {
+                    id: 't2',
+                    tramo: '20:20–21:00 H',
+                    title: 'Prioridades Económicas del Próximo Gobierno',
+                    faldon: 'PRIORIDADES ECONÓMICAS DEL PRÓXIMO GOBIERNO | LAS 3 PRIMERAS MEDIDAS URGENTES',
+                    question: '¿Cuáles deberían ser las 3 primeras medidas económicas urgentes que apruebe el próximo Consejo de Ministros?',
+                    context: '1) Presupuestos Generales del Estado y senda fiscal. 2) Alivio tributario y seguridad jurídica para atraer inversión. 3) Reducción de trabas burocráticas y reformas estructurales.',
+                    done: false
+                },
+                {
+                    id: 't3',
+                    tramo: '20:20–21:00 H',
+                    title: 'Vivienda y Acceso al Alquiler',
+                    faldon: 'VIVIENDA Y ACCESO AL ALQUILER | OFERTA, SEGURIDAD JURÍDICA Y PRECIOS',
+                    question: 'Con los precios de compra y alquiler en máximos, ¿ha fracasado el intervencionismo de la Ley de Vivienda o hace falta liberar suelo y dar seguridad a los propietarios?',
+                    context: 'Falta de oferta en grandes capitales, inseguridad jurídica frente a la okupación, incentivos fiscales al alquiler y movilización de suelo público.',
+                    done: false
+                },
+                {
+                    id: 't4',
+                    tramo: '20:20–21:00 H',
+                    title: 'Deuda Pública y Déficit',
+                    faldon: 'DEUDA PÚBLICA Y DÉFICIT | EL REGRESO DE LAS REGLAS FISCALES DE BRUSELAS',
+                    question: 'Con la deuda pública por encima de los 1,6 billones de euros y las reglas fiscales europeas reactivadas, ¿de dónde hay que recortar o ajustar cuentas?',
+                    context: 'Exigencias de ajuste fiscal de la Comisión Europea, peso del pago de intereses de la deuda en los presupuestos y eficiencia del gasto público.',
+                    done: false
+                },
+                {
+                    id: 't5',
+                    tramo: '20:20–21:00 H',
+                    title: 'Empleo y Productividad',
+                    faldon: 'EMPLEO Y PRODUCTIVIDAD | EL GRAN RETO PENDIENTE DE LA ECONOMÍA ESPAÑOLA',
+                    question: 'Más allá de las cifras récord de afiliación, ¿por qué España sigue arrastrando una baja productividad, altos costes laborales y estancamiento salarial?',
+                    context: 'Reducción de jornada laboral, costes de cotizaciones sociales, absentismo, tamaño empresarial y mejora del valor añadido por hora trabajada.',
+                    done: false
+                },
+                {
+                    id: 't6',
+                    tramo: 'ESCRUTINIO 21:00+ H',
+                    title: 'EL PESO DEL ESTADO EN EL IBEX',
+                    faldon: 'EL PESO DEL ESTADO EN EL IBEX | SEPI, DIVIDENDOS Y CONTROL ESTRATÉGICO',
+                    question: '¿Debe el próximo Gobierno mantener la presencia pública en el accionariado del Ibex 35 o iniciar desinversiones en Telefónica y Talgo frente a sectores estratégicos como Indra, Redeia o Enagás?',
+                    context: `• Magnitud financiera: Cartera SEPI >15.000M€ | ~50.000M€ total público en Ibex | ~2.000M€ en dividendos anuales.
+• Participaciones clave del Estado:
+  - Aena: 51% | Indra: 28% | Redeia: 20% | CaixaBank: ~18%
+  - Telefónica: 10% | Ebro Foods: 10,3% | Talgo: 7,8% | Enagás: 5% | Airbus: 4,1% | IAG: 2,5%
+• Dilema político: PSOE (defiende control estratégico y soberanía industrial) vs. PP (plantea desinversiones en Telefónica/Talgo frente al carácter estratégico de Indra/Redeia/Enagás).
+• Poder corporativo en juego: 4 presidencias y 9 puestos en consejos de administración pendientes del nuevo ciclo político.`,
+                    done: false
+                },
+                {
+                    id: 't7',
+                    tramo: 'ESCRUTINIO 21:00+ H',
+                    title: 'Financiación Autonómica',
+                    faldon: 'FINANCIACIÓN AUTONÓMICA | CUPO CATALÁN, SOLIDARIDAD Y EQUILIBRIO TERRITORIAL',
+                    question: '¿Es viable un sistema de financiación singular para Cataluña sin romper la caja común ni perjudicar a las comunidades infrafinanciadas?',
+                    context: 'Reforma del sistema de financiación autonómica caducado, condonación de deuda autonómica, corresponsabilidad fiscal y competencia entre territorios.',
+                    done: false
+                },
+                {
+                    id: 't8',
+                    tramo: 'ESCRUTINIO 21:00+ H',
+                    title: 'Empresas y Autónomos',
+                    faldon: 'EMPRESAS Y AUTÓNOMOS | PRESIÓN FISCAL, COTIZACIONES Y BUROCRACIA',
+                    question: '¿Qué alivio inmediato necesitan las pymes y los más de 3,3 millones de autónomos para no frenar la creación de empleo?',
+                    context: 'Cuotas de autónomos por ingresos reales, impuesto de sociedades, exceso normativo, costes energéticos y acceso a financiación.',
+                    done: false
+                },
+                {
+                    id: 't9',
+                    tramo: 'ESCRUTINIO 21:00+ H',
+                    title: 'Pensiones y Sostenibilidad',
+                    faldon: 'PENSIONES Y SOSTENIBILIDAD | EL RETO DE LA JUBILACIÓN DEL BABY BOOM',
+                    question: 'Con la llegada de la generación del baby boom a la jubilación y el aumento del gasto en pensiones, ¿es sostenible el sistema actual sin subir más los impuestos al trabajo?',
+                    context: 'Mecanismo de Equidad Intergeneracional (MEI), destope de bases máximas, hucha de las pensiones y fomento del ahorro privado / planes de empresa.',
+                    done: false
+                },
+                {
+                    id: 't10',
+                    tramo: 'ESCRUTINIO 21:00+ H',
+                    title: 'Inteligencia Artificial y Empleo',
+                    faldon: 'INTELIGENCIA ARTIFICIAL Y EMPLEO | COMPETITIVIDAD Y TRANSFORMACIÓN DIGITAL',
+                    question: '¿Está España preparada para aprovechar la revolución de la Inteligencia Artificial o corremos el riesgo de quedarnos rezagados por exceso de regulación?',
+                    context: 'Impacto de la IA en el empleo administrativo y de servicios, atracción de centros de datos, regulación europea vs. agilidad estadounidense y asiática.',
+                    done: false
+                },
+                {
+                    id: 't11',
+                    tramo: 'ESCRUTINIO 21:00+ H',
+                    title: 'Educación y Formación',
+                    faldon: 'EDUCACIÓN Y FORMACIÓN | CONECTAR LA UNIVERSIDAD Y LA FP CON LA EMPRESA',
+                    question: '¿Cómo cerramos la brecha entre un paro juvenil líder en Europa y cientos de miles de vacantes sin cubrir en sectores tecnológicos e industriales?',
+                    context: 'Impulso a la Formación Profesional Dual, excelencia educativa, talento STEM y adaptación de los planes universitarios a la demanda real del mercado.',
+                    done: false
+                }
+            ],
+            studioNotes: '',
+
+            conexiones: [
+                {
+                    id: 'conn1',
+                    time: '21:25 h',
+                    type: 'Videollamada · Invitado',
+                    name: 'José Ramón Pin Arboledas',
+                    bio: 'Licenciado en Ciencias Económicas por la Universidad de Valencia, profesor emérito de Dirección de Personas en las Organizaciones y Ética Empresarial de IESE Business School.',
+                    viaLabel: 'Email / Vía de conexión',
+                    viaValue: 'jpin@iese.edu',
+                    phone: '649 80 93 34',
+                    prodNotes: 'Entra por videollamada para analizar gobernabilidad y empresa tras el primer escrutinio.',
+                    status: 'Pendiente'
+                },
+                {
+                    id: 'conn2',
+                    time: '22:00 h',
+                    type: 'Videollamada · Invitado',
+                    name: 'Juan Díez Nicolás',
+                    bio: 'Catedrático emérito de Sociología UCM, fundador y primer director general del CIS 1977, cofundador Instituto de la Opinión Pública 1963, rector UNED 1974-1977, Premio Nacional de Sociología y Ciencia Política 2012.',
+                    viaLabel: 'Email / Vía de conexión',
+                    viaValue: 'juandieznicolas@gmail.com',
+                    phone: '609 22 98 46',
+                    prodNotes: 'Análisis sociológico del voto, participación y contraste sondeos vs escrutinio real.',
+                    status: 'Pendiente'
+                },
+                {
+                    id: 'conn3',
+                    time: '22:15 h',
+                    type: 'Ronda de emisoras (1/3)',
+                    name: 'Fernando Barbero',
+                    bio: 'Radio Intereconomía Salamanca — Crónica de resultados, reparto de escaños y valoración política en Salamanca y Castilla y León.',
+                    viaLabel: 'Vía de conexión',
+                    viaValue: 'Entra por Quantum',
+                    phone: '667 75 47 54',
+                    prodNotes: 'Confirmar prueba de línea Quantum 10 min antes.',
+                    status: 'Pendiente'
+                },
+                {
+                    id: 'conn4',
+                    time: '22:15 h',
+                    type: 'Ronda de emisoras (2/3)',
+                    name: 'Ángel Cuaresma',
+                    bio: 'Radio Intereconomía Valladolid — Crónica de resultados, análisis del escrutinio en Valladolid y reacciones autonómicas.',
+                    viaLabel: 'Vía de conexión',
+                    viaValue: 'Entra por fijo: 983 50 94 69',
+                    phone: '660 91 04 40',
+                    prodNotes: 'Llamar al fijo 983 50 94 69; móvil de respaldo 660 91 04 40.',
+                    status: 'Pendiente'
+                },
+                {
+                    id: 'conn5',
+                    time: '22:15 h',
+                    type: 'Ronda de emisoras (3/3)',
+                    name: 'José Luis Pichardo',
+                    bio: 'Radio Intereconomía Valencia — Crónica de resultados en la Comunidad Valenciana, reparto de escaños y claves políticas.',
+                    viaLabel: 'Canal VMIX (Editable)',
+                    viaValue: 'XXXXX__correo para VMIX',
+                    phone: '673 41 00 40',
+                    prodNotes: 'Verificar enlace/correo VMIX de Valencia antes de las 22:05 h.',
+                    status: 'Pendiente'
+                },
+                {
+                    id: 'conn6',
+                    time: '22:35 h',
+                    type: 'Videollamada · Invitado',
+                    name: 'Enrique Cocero',
+                    bio: 'Consultor político. Análisis de estrategia electoral, pactos postelectorales, comunicación política y escenarios de gobernabilidad.',
+                    viaLabel: 'Email / Vía de conexión',
+                    viaValue: 'enrique.cocero@gmail.com',
+                    phone: '656 81 29 16',
+                    prodNotes: 'Cierre de análisis político y lectura de pactos.',
+                    status: 'Pendiente'
+                }
+            ],
+
+            sedesDirectos: [
+                {
+                    id: 'sede-pp',
+                    party: 'PP',
+                    hq: 'Sede Nacional · Génova',
+                    reporter: 'Paloma Arnaldos',
+                    colorBorder: 'border-sky-500',
+                    colorBadge: 'bg-sky-500 text-slate-950',
+                    cue: '«Nos vamos en directo hasta la calle Génova, sede nacional del Partido Popular, donde sigue la noche electoral nuestra compañera Paloma Arnaldos. Paloma, buenas noches, ¿qué ambiente se respira allí tras conocerse los primeros datos?»',
+                    headline: 'Expectación máxima en Génova a la espera del avance del escrutinio',
+                    faldonBase: 'DIRECTO SEDE PP | PALOMA ARNALDOS',
+                    status: 'Lista'
+                },
+                {
+                    id: 'sede-psoe',
+                    party: 'PSOE',
+                    hq: 'Sede Federal · Ferraz',
+                    reporter: 'Nerea Echarri',
+                    colorBorder: 'border-red-500',
+                    colorBadge: 'bg-red-500 text-white',
+                    cue: '«Cambiamos de escenario y nos marchamos ahora hasta la calle Ferraz, sede federal del Partido Socialista. Allí está Nerea Echarri. Nerea, buenas noches, ¿cuál es la primera reacción en el cuartel general del PSOE?»',
+                    headline: 'Cautela en Ferraz y llamada a esperar al recuento real de las urnas',
+                    faldonBase: 'DIRECTO SEDE PSOE | NEREA ECHARRI',
+                    status: 'Lista'
+                },
+                {
+                    id: 'sede-vox',
+                    party: 'VOX',
+                    hq: 'Sede Nacional · Bambú',
+                    reporter: 'Estefanía Muñiz',
+                    colorBorder: 'border-lime-500',
+                    colorBadge: 'bg-lime-500 text-slate-950',
+                    cue: '«Y completamos esta ronda en las sedes de los principales partidos en la calle Bambú, en la sede nacional de VOX, con Estefanía Muñiz. Estefanía, buenas noches, cuéntanos cómo se vive este arranque de la noche electoral.»',
+                    headline: 'Satisfacción contenida en Bambú pendiente de su peso decisivo',
+                    faldonBase: 'DIRECTO SEDE VOX | ESTEFANÍA MUÑIZ',
+                    status: 'Lista'
+                }
+            ],
+
+            comparecencias: [
+                {
+                    id: 'comp-pp',
+                    party: 'Comparecencia PP',
+                    accent: 'border-l-sky-500',
+                    faldon: 'DIRECTO | COMPARECENCIA DESDE LA SEDE DEL PARTIDO POPULAR (GÉNOVA)',
+                    url: '',
+                    status: 'En espera'
+                },
+                {
+                    id: 'comp-psoe',
+                    party: 'Comparecencia PSOE',
+                    accent: 'border-l-red-500',
+                    faldon: 'DIRECTO | COMPARECENCIA DESDE LA SEDE DEL PSOE (FERRAZ)',
+                    url: '',
+                    status: 'En espera'
+                },
+                {
+                    id: 'comp-vox',
+                    party: 'Comparecencia VOX',
+                    accent: 'border-l-lime-500',
+                    faldon: 'DIRECTO | COMPARECENCIA DESDE LA SEDE DE VOX (BAMBÚ)',
+                    url: '',
+                    status: 'En espera'
+                },
+                {
+                    id: 'comp-fa',
+                    party: 'Comparecencia Frente Amplio',
+                    accent: 'border-l-pink-500',
+                    faldon: 'DIRECTO | VALORACIÓN DE RESULTADOS · FRENTE AMPLIO',
+                    url: '',
+                    status: 'En espera'
+                },
+                {
+                    id: 'comp-otros',
+                    party: 'Otros (Podemos / ERC / Junts / PNV)',
+                    accent: 'border-l-amber-400',
+                    faldon: 'DIRECTO | REACCIONES DE LOS PARTIDOS A LOS RESULTADOS DEL 29-N',
+                    url: '',
+                    status: 'En espera'
+                }
+            ]
+        };
+
+        // =========================================================================
+        // VARIABLES DE FIREBASE Y ESTADO EN MEMORIA
+        // =========================================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'intereconomia-29n-app';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentRoomId = 'intereconomia-29n';
+        let appState = JSON.parse(JSON.stringify(defaultData));
+        let unsubscribeRoom = null;
+        let unsubscribePresence = null;
+        let presenceInterval = null;
+        const clientSessionId = 'puesto_' + Math.random().toString(36).substring(2, 10);
+
+        // Control de debounce por ruta para evitar colisiones mientras se escribe
+        const pendingTimers = {};
+        const pendingUpdates = {};
+        let flushTimer = null;
+
+        // Leer sala desde parámetro URL ?sala=... si existe
+        function getInitialRoomFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const sala = params.get('sala');
+                if (sala && sala.trim()) {
+                    return sala.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+                }
+            } catch (e) {}
+            return 'intereconomia-29n';
+        }
+
+        // =========================================================================
+        // INICIALIZACIÓN DE FIREBASE AUTH + FIRESTORE
+        // =========================================================================
+        async function initFirebase() {
+            currentRoomId = getInitialRoomFromUrl();
+            document.getElementById('room-id-input').value = currentRoomId;
+
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    setCloudStatus('offline', 'MODO LOCAL (SIN CONFIG CLOUD)');
+                    renderAll();
+                    return;
+                }
+
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // REGLA 3: Autenticar ANTES de cualquier consulta Firestore
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    setCloudStatus('error', 'ERROR DE AUTENTICACIÓN');
+                    return;
+                }
+
+                connectToRoom(currentRoomId);
+            } catch (err) {
+                console.error('Error inicializando Firebase:', err);
+                setCloudStatus('error', 'ERROR CONEXIÓN CLOUD');
+                renderAll();
+            }
+        }
+
+        // =========================================================================
+        // SUSCRIPCIÓN EN TIEMPO REAL A LA SALA EN FIRESTORE
+        // =========================================================================
+        function connectToRoom(roomId) {
+            if (!db || !currentUser) return;
+
+            if (unsubscribeRoom) unsubscribeRoom();
+            if (unsubscribePresence) unsubscribePresence();
+            if (presenceInterval) clearInterval(presenceInterval);
+
+            currentRoomId = roomId;
+            document.getElementById('room-id-input').value = roomId;
+
+            // Actualizar URL sin recargar
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('sala', roomId);
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+
+            setCloudStatus('connecting', `CONECTANDO SALA: ${roomId}...`);
+
+            // REGLA 1: Ruta estricta /artifacts/{appId}/public/data/{collectionName}/{documentId}
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pautas_29n', roomId);
+
+            unsubscribeRoom = onSnapshot(roomDocRef, async (snapshot) => {
+                if (!snapshot.exists()) {
+                    // Si el documento en la nube está vacío la primera vez, poblar con el guion inicial
+                    appState = JSON.parse(JSON.stringify(defaultData));
+                    await setDoc(roomDocRef, {
+                        ...appState,
+                        _updatedAt: Date.now(),
+                        _updatedBy: clientSessionId
+                    });
+                    renderAll();
+                    setCloudStatus('online', '● EN VIVO · SINCRONIZADO EN LA NUBE');
+                    updateLastSyncLabel();
+                    return;
+                }
+
+                const remoteData = snapshot.data();
+                // Mezclar respetando campos que el usuario esté editando actualmente (con focus)
+                applyRemoteStatePreservingFocus(remoteData);
+                setCloudStatus('online', '● EN VIVO · SINCRONIZADO EN LA NUBE');
+                updateLastSyncLabel();
+            }, (error) => {
+                console.error('Error en snapshot de sala:', error);
+                setCloudStatus('error', '⚠️ RECONECTANDO NUBE...');
+            });
+
+            // Presencia de puestos conectados en la misma sala
+            setupRoomPresence(roomId);
+        }
+
+        // =========================================================================
+        // PRESENCIA EN TIEMPO REAL (CONTADOR DE PUESTOS CONECTADOS)
+        // =========================================================================
+        function setupRoomPresence(roomId) {
+            if (!db || !currentUser) return;
+            const presenceCol = collection(db, 'artifacts', appId, 'public', 'data', `presencia_${roomId}`);
+            const myPresenceDoc = doc(db, 'artifacts', appId, 'public', 'data', `presencia_${roomId}`, clientSessionId);
+
+            const beat = () => {
+                if (!currentUser) return;
+                setDoc(myPresenceDoc, {
+                    uid: currentUser.uid,
+                    session: clientSessionId,
+                    lastSeen: Date.now()
+                }).catch(() => {});
+            };
+
+            beat();
+            presenceInterval = setInterval(beat, 15000);
+
+            // REGLA 2: Consulta simple sin orderBy ni where compuesto
+            unsubscribePresence = onSnapshot(presenceCol, (snap) => {
+                const now = Date.now();
+                let activeCount = 0;
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data && data.lastSeen && (now - data.lastSeen) < 45000) {
+                        activeCount++;
+                    }
+                });
+                const finalCount = Math.max(1, activeCount);
+                document.getElementById('online-peers-count').textContent =
+                    finalCount === 1 ? '1 puesto conectado' : `${finalCount} puestos conectados`;
+            }, (err) => {
+                console.warn('Error presencia:', err);
+            });
+        }
+
+        // =========================================================================
+        // SINCRONIZACIÓN GRANULAR SIN PERDER EL FOCO DEL CURSOR
+        // =========================================================================
+        function applyRemoteStatePreservingFocus(remoteData) {
+            const activeEl = document.activeElement;
+            const activeSyncPath = activeEl ? activeEl.getAttribute('data-sync-path') : null;
+            const activeArrayKey = activeEl ? activeEl.getAttribute('data-array-key') : null;
+
+            // Actualizar propiedades escalares
+            Object.keys(defaultData).forEach(key => {
+                if (!Array.isArray(defaultData[key]) && remoteData[key] !== undefined) {
+                    // Si este campo tiene pendiente envío local o tiene el foco activo, no pisarlo
+                    if (pendingUpdates[key] !== undefined || activeSyncPath === key) {
+                        return;
+                    }
+                    appState[key] = remoteData[key];
+                }
+            });
+
+            // Actualizar arrays (sondeo1, sondeo2, escrutinio, mapaNoche, contertulios, temas, conexiones, sedesDirectos, comparecencias)
+            const arrayKeys = ['sondeo1', 'sondeo2', 'escrutinio', 'mapaNoche', 'contertulios', 'temas', 'conexiones', 'sedesDirectos', 'comparecencias'];
+            arrayKeys.forEach(arrKey => {
+                if (Array.isArray(remoteData[arrKey])) {
+                    if (pendingUpdates[arrKey] !== undefined) return;
+                    // Si el usuario tiene el foco dentro de una fila de este array, conservar ese campo concreto
+                    if (activeArrayKey === arrKey && activeEl) {
+                        const idx = Number(activeEl.getAttribute('data-index'));
+                        const field = activeEl.getAttribute('data-field');
+                        const currentVal = activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT'
+                            ? activeEl.value
+                            : activeEl.innerText;
+                        const clonedRemote = JSON.parse(JSON.stringify(remoteData[arrKey]));
+                        if (clonedRemote[idx] && field) {
+                            clonedRemote[idx][field] = currentVal;
+                        }
+                        appState[arrKey] = clonedRemote;
+                    } else {
+                        appState[arrKey] = remoteData[arrKey];
+                    }
+                }
+            });
+
+            renderAllPreservingActiveElement();
+        }
+
+        function queueCloudPatch(path, value) {
+            appState[path] = value;
+            pendingUpdates[path] = value;
+
+            clearTimeout(flushTimer);
+            flushTimer = setTimeout(flushPendingUpdates, 280);
+        }
+
+        async function flushPendingUpdates() {
+            if (!db || !currentUser || Object.keys(pendingUpdates).length === 0) return;
+
+            const payload = { ...pendingUpdates, _updatedAt: Date.now(), _updatedBy: clientSessionId };
+            Object.keys(pendingUpdates).forEach(k => delete pendingUpdates[k]);
+
+            try {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pautas_29n', currentRoomId);
+                await updateDoc(roomDocRef, payload);
+                updateLastSyncLabel();
+            } catch (err) {
+                console.error('Error sincronizando cambios:', err);
+                setCloudStatus('error', '⚠️ REINTENTANDO ENVÍO...');
+            }
+        }
+
+        function setCloudStatus(type, label) {
+            const box = document.getElementById('cloud-status-box');
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            text.textContent = label;
+
+            if (type === 'online') {
+                box.className = 'bg-emerald-950/60 border border-emerald-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 sync-dot';
+                text.className = 'text-[11px] font-extrabold text-emerald-300 tracking-wide uppercase';
+            } else if (type === 'connecting') {
+                box.className = 'bg-amber-950/60 border border-amber-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+                text.className = 'text-[11px] font-extrabold text-amber-300 tracking-wide uppercase';
+            } else {
+                box.className = 'bg-rose-950/60 border border-rose-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                text.className = 'text-[11px] font-extrabold text-rose-300 tracking-wide uppercase';
+            }
+        }
+
+        function updateLastSyncLabel() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('last-sync-time').textContent = `Act. ${hh}:${mm}:${ss}`;
+        }
+
+        // =========================================================================
+        // HANDLERS GLOBALES DE EDICIÓN
+        // =========================================================================
+        window.handleEditableInput = function(el) {
+            const path = el.getAttribute('data-sync-path');
+            if (!path) return;
+            queueCloudPatch(path, el.innerText);
+        };
+
+        window.handleInputSync = function(el) {
+            const path = el.getAttribute('data-sync-path');
+            if (!path) return;
+            queueCloudPatch(path, el.value);
+        };
+
+        window.switchRoomFromInput = function() {
+            const raw = document.getElementById('room-id-input').value.trim();
+            const clean = (raw || 'intereconomia-29n').toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+            if (clean === currentRoomId) {
+                showToast(`Ya estás conectado a la sala "${clean}"`);
+                return;
+            }
+            connectToRoom(clean);
+            showToast(`Conectado a la sala "${clean}"`);
+        };
+
+        window.copyRoomLink = function(btn) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('sala', currentRoomId);
+            copyText(url.toString(), btn);
+        };
+
+        // =========================================================================
+        // PARTICIPACIÓN, SONDEOS, ESCRUTINIO Y MAPA DE LA NOCHE
+        // =========================================================================
+        window.updateParticipation = function() {
+            const val = document.getElementById('part-18-val').value.trim() || '--,--';
+            const diff = document.getElementById('part-18-diff').value.trim();
+            const diffStr = diff ? ` | ${diff}` : '';
+            const generated = `PARTICIPACIÓN 18:00 H: ${val}% (2023: 53,13%${diffStr})`;
+            document.getElementById('part-faldon-custom').value = generated;
+
+            queueCloudPatch('part18Val', val);
+            queueCloudPatch('part18Diff', diff);
+            queueCloudPatch('partFaldonCustom', generated);
+        };
+
+        window.copyParticipationFaldon = function(btn) {
+            copyText(document.getElementById('part-faldon-custom').value, btn);
+        };
+
+        function renderSondeos(skipActiveInput = false) {
+            const activeEl = document.activeElement;
+            [1, 2].forEach(num => {
+                const arrKey = `sondeo${num}`;
+                const list = appState[arrKey] || [];
+                const tbody = document.getElementById(`tbody-${arrKey}`);
+
+                // Si el foco está dentro de este tbody, actualizar solo celdas que no tengan foco
+                if (skipActiveInput && activeEl && tbody.contains(activeEl)) {
+                    const rows = tbody.querySelectorAll('tr');
+                    if (rows.length === list.length) {
+                        list.forEach((row, idx) => {
+                            const inputs = rows[idx].querySelectorAll('input');
+                            if (inputs[0] && inputs[0] !== activeEl) inputs[0].value = row.party;
+                            if (inputs[1] && inputs[1] !== activeEl) inputs[1].value = row.seats;
+                            if (inputs[2] && inputs[2] !== activeEl) inputs[2].value = row.pct;
+                        });
+                        return;
+                    }
+                }
+
+                tbody.innerHTML = list.map((row, idx) => `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-1.5 px-2 font-bold text-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full ${row.color || 'bg-sky-400'} flex-shrink-0"></span>
+                                <input type="text" value="${escapeHtmlAttr(row.party)}"
+                                    data-array-key="${arrKey}" data-index="${idx}" data-field="party"
+                                    oninput="updateSondeoCell(${num}, ${idx}, 'party', this.value)"
+                                    class="w-full bg-transparent border border-transparent hover:border-slate-700 focus:border-sky-400 rounded px-1.5 py-0.5 font-bold text-white text-xs sm:text-sm">
+                            </div>
+                        </td>
+                        <td class="py-1.5 px-2 text-center">
+                            <input type="text" value="${escapeHtmlAttr(row.seats)}"
+                                data-array-key="${arrKey}" data-index="${idx}" data-field="seats"
+                                oninput="updateSondeoCell(${num}, ${idx}, 'seats', this.value)"
+                                class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono-tech font-extrabold text-amber-300 text-xs sm:text-sm">
+                        </td>
+                        <td class="py-1.5 px-2 text-center">
+                            <input type="text" value="${escapeHtmlAttr(row.pct)}"
+                                data-array-key="${arrKey}" data-index="${idx}" data-field="pct"
+                                oninput="updateSondeoCell(${num}, ${idx}, 'pct', this.value)"
+                                class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono-tech font-bold text-slate-200 text-xs sm:text-sm">
+                        </td>
+                        <td class="py-1.5 px-1 text-center whitespace-nowrap">
+                            <button onclick="copySondeoSingleRow(${num}, ${idx}, this)" title="Copiar faldón rápido de este partido" class="text-sky-400 hover:text-white bg-slate-800 hover:bg-sky-600 font-bold text-[11px] px-1.5 py-1 rounded mr-1">📋</button>
+                            <button onclick="removeSondeoRow(${num}, ${idx})" title="Quitar fila" class="text-slate-500 hover:text-rose-400 font-bold text-xs px-1.5 py-1 rounded">✕</button>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+        }
+
+        window.updateSondeoCell = function(num, idx, field, val) {
+            const arrKey = `sondeo${num}`;
+            appState[arrKey][idx][field] = val;
+            queueCloudPatch(arrKey, appState[arrKey]);
+        };
+
+        window.addSondeoRow = function(num) {
+            const arrKey = `sondeo${num}`;
+            appState[arrKey].push({ party: 'Nuevo Partido', color: 'bg-sky-400', seats: '0', pct: '0,0%' });
+            queueCloudPatch(arrKey, appState[arrKey]);
+            renderSondeos(false);
+            showToast(`Fila añadida al Sondeo ${num}`);
+        };
+
+        window.removeSondeoRow = function(num, idx) {
+            const arrKey = `sondeo${num}`;
+            appState[arrKey].splice(idx, 1);
+            queueCloudPatch(arrKey, appState[arrKey]);
+            renderSondeos(false);
+        };
+
+        window.copySondeoSingleRow = function(num, idx, btn) {
+            const src = appState[`sondeo${num}Source`] || `Sondeo ${num}`;
+            const r = appState[`sondeo${num}`][idx];
+            copyText(`SONDEO (${src.toUpperCase()}) | ${r.party.toUpperCase()}: ${r.seats} ESCAÑOS (${r.pct})`, btn);
+        };
+
+        window.copySondeoFaldon = function(num, btn) {
+            const src = appState[`sondeo${num}Source`] || `Sondeo ${num}`;
+            const maj = appState[`s${num}Maj`] || '176';
+            const rows = appState[`sondeo${num}`]
+                .filter(r => r.seats && r.seats.trim() !== '')
+                .map(r => `${r.party}: ${r.seats} (${r.pct})`)
+                .join(' | ');
+            copyText(`SONDEO (${src.toUpperCase()}): ${rows} · MAY. ABS: ${maj}`, btn);
+        };
+
+        function renderEscrutinio(skipActiveInput = false) {
+            const tbody = document.getElementById('tbody-escrutinio');
+            const activeEl = document.activeElement;
+            const list = appState.escrutinio || [];
+
+            if (skipActiveInput && activeEl && tbody.contains(activeEl)) {
+                const rows = tbody.querySelectorAll('tr');
+                if (rows.length === list.length) {
+                    list.forEach((row, idx) => {
+                        const inputs = rows[idx].querySelectorAll('input');
+                        if (inputs[0] && inputs[0] !== activeEl) inputs[0].value = row.label;
+                        if (inputs[1] && inputs[1] !== activeEl) inputs[1].value = row.pp;
+                        if (inputs[2] && inputs[2] !== activeEl) inputs[2].value = row.psoe;
+                        if (inputs[3] && inputs[3] !== activeEl) inputs[3].value = row.vox;
+                        if (inputs[4] && inputs[4] !== activeEl) inputs[4].value = row.otros;
+                    });
+                    return;
+                }
+            }
+
+            tbody.innerHTML = list.map((row, idx) => `
+                <tr class="hover:bg-slate-900/60">
+                    <td class="py-2 px-3">
+                        <input type="text" value="${escapeHtmlAttr(row.label)}"
+                            data-array-key="escrutinio" data-index="${idx}" data-field="label"
+                            oninput="updateEscrutinioCell(${idx}, 'label', this.value)"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 font-extrabold text-slate-200 text-xs sm:text-sm">
+                    </td>
+                    ${['pp', 'psoe', 'vox', 'otros'].map(key => `
+                        <td class="py-2 px-2 text-center">
+                            <input type="text" value="${escapeHtmlAttr(row[key])}" placeholder="-"
+                                data-array-key="escrutinio" data-index="${idx}" data-field="${key}"
+                                oninput="updateEscrutinioCell(${idx}, '${key}', this.value)"
+                                class="w-16 sm:w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono-tech font-bold text-white text-xs sm:text-sm">
+                        </td>
+                    `).join('')}
+                    <td class="py-2 px-3 text-right whitespace-nowrap space-x-1.5">
+                        <button onclick="copyEscrutinioRow(${idx}, this)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-bold transition">
+                            📋 Faldón
+                        </button>
+                        <button onclick="removeEscrutinioRow(${idx})" title="Eliminar corte" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950 text-slate-400 hover:text-rose-300 border border-slate-800 text-xs font-bold">
+                            ✕
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.updateEscrutinioCell = function(idx, key, val) {
+            appState.escrutinio[idx][key] = val;
+            queueCloudPatch('escrutinio', appState.escrutinio);
+        };
+
+        window.addEscrutinioRow = function() {
+            appState.escrutinio.push({ label: 'Nuevo Corte %', pp: '', psoe: '', vox: '', otros: '' });
+            queueCloudPatch('escrutinio', appState.escrutinio);
+            renderEscrutinio(false);
+            showToast('Corte de escrutinio añadido');
+        };
+
+        window.removeEscrutinioRow = function(idx) {
+            appState.escrutinio.splice(idx, 1);
+            queueCloudPatch('escrutinio', appState.escrutinio);
+            renderEscrutinio(false);
+        };
+
+        window.copyEscrutinioRow = function(idx, btn) {
+            const r = appState.escrutinio[idx];
+            const txt = `ESCRUTINIO (${r.label.toUpperCase()}) · PP: ${r.pp || '-'} | PSOE: ${r.psoe || '-'} | VOX: ${r.vox || '-'} | OTROS: ${r.otros || '-'} (MAY. ABS: 176)`;
+            copyText(txt, btn);
+        };
+
+        function renderMapaNoche(skipActive = false) {
+            const grid = document.getElementById('mapa-noche-grid');
+            const activeEl = document.activeElement;
+            if (skipActive && activeEl && grid.contains(activeEl)) return;
+
+            grid.innerHTML = (appState.mapaNoche || []).map((item, idx) => `
+                <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl relative group space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span contenteditable="true" data-array-key="mapaNoche" data-index="${idx}" data-field="time" oninput="updateMapaItem(${idx}, 'time', this.innerText)" class="font-mono-tech font-bold text-sky-400">${item.time}</span>
+                        <button onclick="removeMapaItem(${idx})" title="Quitar hito" class="text-slate-500 hover:text-rose-400 font-bold text-xs px-1">✕</button>
+                    </div>
+                    <div contenteditable="true" data-array-key="mapaNoche" data-index="${idx}" data-field="title" oninput="updateMapaItem(${idx}, 'title', this.innerText)" class="font-bold text-white text-sm">${item.title}</div>
+                    <p contenteditable="true" data-array-key="mapaNoche" data-index="${idx}" data-field="desc" oninput="updateMapaItem(${idx}, 'desc', this.innerText)" class="text-slate-400 leading-relaxed">${item.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        window.updateMapaItem = function(idx, field, val) {
+            appState.mapaNoche[idx][field] = val;
+            queueCloudPatch('mapaNoche', appState.mapaNoche);
+        };
+
+        window.addMapaItem = function() {
+            appState.mapaNoche.push({ time: '23:00 H', title: 'Nuevo bloque / conexión', desc: 'Haz clic aquí para describir el contenido de este tramo.' });
+            queueCloudPatch('mapaNoche', appState.mapaNoche);
+            renderMapaNoche(false);
+            showToast('Hito añadido al mapa de la escaleta');
+        };
+
+        window.removeMapaItem = function(idx) {
+            appState.mapaNoche.splice(idx, 1);
+            queueCloudPatch('mapaNoche', appState.mapaNoche);
+            renderMapaNoche(false);
+        };
+
+        // =========================================================================
+        // PESTAÑA 2: EN ESTUDIO (CONTERTULIOS + 11 BLOQUES DE DEBATE)
+        // =========================================================================
+        function renderContertulios(skipActive = false) {
+            const grid = document.getElementById('contertulios-grid');
+            const activeEl = document.activeElement;
+            if (skipActive && activeEl && grid.contains(activeEl)) return;
+
+            const statusStyles = {
+                'En mesa': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+                'Hablando': 'bg-red-500/25 text-red-300 border-red-500/60 ring-2 ring-red-500/30',
+                'Pausa': 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+            };
+
+            grid.innerHTML = (appState.contertulios || []).map((c, idx) => `
+                <div class="bg-slate-900 border ${c.status === 'Hablando' ? 'border-red-500/70' : 'border-slate-800'} rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-3">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-mono-tech uppercase text-slate-400">Micro ${idx + 1}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="cycleContertulioStatus(${idx})" class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${statusStyles[c.status] || statusStyles['En mesa']} transition">
+                                    ${c.status === 'Hablando' ? '🔴 ' : '● '}${c.status}
+                                </button>
+                                <button onclick="removeContertulio(${idx})" title="Quitar tertuliano" class="text-slate-500 hover:text-rose-400 font-bold text-xs px-1.5 py-1 rounded">✕</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Nombre:</label>
+                            <div contenteditable="true" data-array-key="contertulios" data-index="${idx}" data-field="name" oninput="updateContertulio(${idx}, 'name', this.innerText)" class="text-base font-black text-white">${c.name}</div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-sky-400 mb-0.5">Cargo / Perfil profesional (Editable):</label>
+                            <div contenteditable="true" data-array-key="contertulios" data-index="${idx}" data-field="role" oninput="updateContertulio(${idx}, 'role', this.innerText)" class="text-xs font-semibold text-sky-200 bg-slate-950/80 p-2 rounded-lg border border-sky-500/30">${c.role}</div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Notas rápidas en vivo:</label>
+                            <div contenteditable="true" data-array-key="contertulios" data-index="${idx}" data-field="notes" oninput="updateContertulio(${idx}, 'notes', this.innerText)" class="text-xs text-slate-400">${c.notes || ''}</div>
+                        </div>
+                    </div>
+
+                    <button onclick="copyContertulioRotulo(${idx}, this)" class="w-full py-2 rounded-xl bg-slate-950 hover:bg-sky-600 border border-slate-800 text-xs font-bold text-slate-200 hover:text-white transition">
+                        📋 Copiar Rótulo (Nombre + Cargo)
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.updateContertulio = function(idx, field, val) {
+            appState.contertulios[idx][field] = val;
+            queueCloudPatch('contertulios', appState.contertulios);
+        };
+
+        window.cycleContertulioStatus = function(idx) {
+            const order = ['En mesa', 'Hablando', 'Pausa'];
+            const current = appState.contertulios[idx].status;
+            const next = order[(order.indexOf(current) + 1) % order.length];
+            appState.contertulios[idx].status = next;
+            queueCloudPatch('contertulios', appState.contertulios);
+            renderContertulios(false);
+        };
+
+        window.addContertulio = function() {
+            appState.contertulios.push({
+                id: 'c_' + Date.now(),
+                name: 'Nuevo Tertuliano / Analista',
+                role: 'Haz clic para escribir cargo o perfil del analista...',
+                notes: 'Notas rápidas...',
+                status: 'En mesa'
+            });
+            queueCloudPatch('contertulios', appState.contertulios);
+            renderContertulios(false);
+            showToast('Tertuliano añadido y sincronizado');
+        };
+
+        window.removeContertulio = function(idx) {
+            appState.contertulios.splice(idx, 1);
+            queueCloudPatch('contertulios', appState.contertulios);
+            renderContertulios(false);
+        };
+
+        window.copyContertulioRotulo = function(idx, btn) {
+            const c = appState.contertulios[idx];
+            copyText(`${c.name.toUpperCase()} | ${c.role.toUpperCase()}`, btn);
+        };
+
+        function renderTemas(skipActive = false) {
+            const container = document.getElementById('temas-list');
+            const list = appState.temas || [];
+            const doneCount = list.filter(t => t.done).length;
+            document.getElementById('badge-temas').textContent = `${doneCount}/${list.length}`;
+            document.getElementById('temas-progress-text').textContent = `${doneCount} de ${list.length} tratados`;
+
+            const activeEl = document.activeElement;
+            if (skipActive && activeEl && container.contains(activeEl)) return;
+
+            container.innerHTML = list.map((t, idx) => `
+                <div class="bg-slate-900 border ${t.done ? 'border-emerald-500/40 opacity-75' : 'border-slate-800'} rounded-2xl p-4 sm:p-5 shadow-lg transition">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="flex items-start gap-3 flex-1 min-w-[240px]">
+                            <label class="mt-1 flex items-center cursor-pointer select-none">
+                                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTema(${idx})"
+                                    class="w-5 h-5 rounded accent-emerald-500 cursor-pointer">
+                            </label>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    <span contenteditable="true" data-array-key="temas" data-index="${idx}" data-field="tramo" oninput="updateTema(${idx}, 'tramo', this.innerText)" class="font-mono-tech text-[11px] font-extrabold px-2 py-0.5 rounded ${t.tramo && t.tramo.includes('21:00') ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">${t.tramo || 'BLOQUE'}</span>
+                                    <span class="font-mono-tech text-xs text-slate-500 font-bold">#${idx + 1}</span>
+                                    ${t.done ? '<span class="text-[11px] font-bold text-emerald-400">✓ Tratado</span>' : ''}
+                                </div>
+                                <h4 contenteditable="true" data-array-key="temas" data-index="${idx}" data-field="title" oninput="updateTema(${idx}, 'title', this.innerText)" class="text-base sm:text-lg font-black ${t.done ? 'line-through text-slate-400' : 'text-white'}">${t.title}</h4>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="copyTemaFaldon(${idx}, this)" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow transition flex items-center gap-1.5">
+                                <span>📋</span> Copiar faldón
+                            </button>
+                            <button onclick="removeTema(${idx})" title="Borrar tema" class="px-2.5 py-2 rounded-xl bg-slate-950 hover:bg-rose-950 text-slate-400 hover:text-rose-300 border border-slate-800 text-xs font-bold">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 sm:pl-8 space-y-2.5">
+                        <div class="bg-slate-950 border-l-2 border-amber-400 px-3.5 py-2.5 rounded-r-xl">
+                            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-amber-400 mb-0.5">Pregunta para la mesa (Editable):</span>
+                            <div contenteditable="true" data-array-key="temas" data-index="${idx}" data-field="question" oninput="updateTema(${idx}, 'question', this.innerText)" class="text-sm font-bold text-slate-100">${t.question}</div>
+                        </div>
+
+                        <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 text-xs text-slate-300 whitespace-pre-line leading-relaxed">
+                            <span class="font-bold text-slate-400 uppercase text-[10px] block mb-1">Contexto y datos clave (Editable):</span>
+                            <div contenteditable="true" data-array-key="temas" data-index="${idx}" data-field="context" oninput="updateTema(${idx}, 'context', this.innerText)">${t.context}</div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold uppercase text-slate-500 whitespace-nowrap">Faldón:</span>
+                            <input type="text" value="${escapeHtmlAttr(t.faldon)}"
+                                data-array-key="temas" data-index="${idx}" data-field="faldon"
+                                oninput="updateTema(${idx}, 'faldon', this.value)"
+                                class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs font-mono-tech font-bold text-amber-200">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.updateTema = function(idx, field, val) {
+            appState.temas[idx][field] = val;
+            queueCloudPatch('temas', appState.temas);
+        };
+
+        window.toggleTema = function(idx) {
+            appState.temas[idx].done = !appState.temas[idx].done;
+            queueCloudPatch('temas', appState.temas);
+            renderTemas(false);
+        };
+
+        window.addTema = function() {
+            appState.temas.push({
+                id: 't_' + Date.now(),
+                tramo: 'ESCRUTINIO 21:00+ H',
+                title: 'Nuevo tema de debate (Haz clic para editar)',
+                faldon: 'ESPECIAL ELECTORAL 29-N | NUEVO TEMA DE DEBATE',
+                question: '¿Pregunta principal para abrir este bloque con los analistas?',
+                context: 'Escribe aquí los datos clave, cifras o argumentos para el debate.',
+                done: false
+            });
+            queueCloudPatch('temas', appState.temas);
+            renderTemas(false);
+            showToast('Nuevo tema de debate añadido');
+        };
+
+        window.removeTema = function(idx) {
+            appState.temas.splice(idx, 1);
+            queueCloudPatch('temas', appState.temas);
+            renderTemas(false);
+        };
+
+        window.resetTemas = function() {
+            appState.temas.forEach(t => t.done = false);
+            queueCloudPatch('temas', appState.temas);
+            renderTemas(false);
+        };
+
+        window.copyTemaFaldon = function(idx, btn) {
+            copyText(appState.temas[idx].faldon, btn);
+        };
+
+        window.copyNotes = function(btn) {
+            const notes = document.getElementById('studio-notes').value;
+            if (!notes.trim()) {
+                showToast('El bloc de notas está vacío');
+                return;
+            }
+            copyText(notes, btn);
+        };
+
+        window.clearNotes = function() {
+            document.getElementById('studio-notes').value = '';
+            queueCloudPatch('studioNotes', '');
+            showToast('Notas borradas en la sala');
+        };
+
+        // =========================================================================
+        // PESTAÑA 3: CONEXIONES (CASA Y EMISORAS)
+        // =========================================================================
+        function renderConexiones(skipActive = false) {
+            const container = document.getElementById('conexiones-list');
+            const list = appState.conexiones || [];
+            document.getElementById('badge-conexiones').textContent = list.length;
+
+            const activeEl = document.activeElement;
+            if (skipActive && activeEl && container.contains(activeEl)) return;
+
+            const badgeColors = {
+                'Pendiente': 'bg-slate-800 text-slate-300 border-slate-700',
+                'En pruebas': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+                'Listo / En espera': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+                'En antena': 'bg-red-500/25 text-red-300 border-red-500/60',
+                'Finalizado': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            };
+
+            container.innerHTML = list.map((c, idx) => `
+                <div class="bg-slate-900 border ${c.status === 'En antena' ? 'border-red-500/70' : 'border-slate-800'} rounded-2xl p-5 shadow-xl flex flex-col justify-between gap-4">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span contenteditable="true" data-array-key="conexiones" data-index="${idx}" data-field="time" oninput="updateConexion(${idx}, 'time', this.innerText)" class="font-mono-tech text-xs font-extrabold bg-amber-400 text-slate-950 px-2.5 py-1 rounded-lg">${c.time}</span>
+                                <span contenteditable="true" data-array-key="conexiones" data-index="${idx}" data-field="type" oninput="updateConexion(${idx}, 'type', this.innerText)" class="text-xs font-bold text-sky-400 uppercase">${c.type}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <select onchange="updateConexionStatus(${idx}, this.value)" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border ${badgeColors[c.status] || badgeColors['Pendiente']} cursor-pointer">
+                                    ${['Pendiente', 'En pruebas', 'Listo / En espera', 'En antena', 'Finalizado'].map(st => `
+                                        <option value="${st}" ${c.status === st ? 'selected' : ''} class="bg-slate-900 text-white">${st}</option>
+                                    `).join('')}
+                                </select>
+                                <button onclick="removeConexion(${idx})" title="Borrar conexión" class="text-slate-500 hover:text-rose-400 font-bold text-xs px-1.5 py-1 rounded">✕</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Nombre invitado / corresponsal:</label>
+                            <h3 contenteditable="true" data-array-key="conexiones" data-index="${idx}" data-field="name" oninput="updateConexion(${idx}, 'name', this.innerText)" class="text-lg font-black text-white">${c.name}</h3>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-sky-400 mb-0.5">Cargo / Biografía (Editable):</label>
+                            <div contenteditable="true" data-array-key="conexiones" data-index="${idx}" data-field="bio" oninput="updateConexion(${idx}, 'bio', this.innerText)" class="text-xs text-slate-200 leading-relaxed bg-slate-950/80 p-3 rounded-xl border border-slate-800">${c.bio}</div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-amber-300/80 mb-0.5">Notas de producción (Editable):</label>
+                            <div contenteditable="true" data-array-key="conexiones" data-index="${idx}" data-field="prodNotes" oninput="updateConexion(${idx}, 'prodNotes', this.innerText)" class="text-xs text-slate-400 bg-slate-950/40 px-2.5 py-1.5 rounded-lg border border-slate-800/80">${c.prodNotes || ''}</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2 border-t border-slate-800">
+                        <div class="flex items-center justify-between gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                            <div class="min-w-0 flex-1">
+                                <span contenteditable="true" data-array-key="conexiones" data-index="${idx}" data-field="viaLabel" oninput="updateConexion(${idx}, 'viaLabel', this.innerText)" class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">${c.viaLabel}</span>
+                                <input type="text" value="${escapeHtmlAttr(c.viaValue)}"
+                                    data-array-key="conexiones" data-index="${idx}" data-field="viaValue"
+                                    oninput="updateConexion(${idx}, 'viaValue', this.value)"
+                                    class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono-tech text-xs sm:text-sm font-bold text-sky-300">
+                            </div>
+                            <button onclick="copyConexionVia(${idx}, this)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-bold text-white flex-shrink-0 transition">
+                                📋 Copiar
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex-1 min-w-[210px]">
+                                <span class="text-xs text-slate-400 whitespace-nowrap">📞 Respaldo:</span>
+                                <input type="text" value="${escapeHtmlAttr(c.phone)}"
+                                    data-array-key="conexiones" data-index="${idx}" data-field="phone"
+                                    oninput="updateConexion(${idx}, 'phone', this.value)"
+                                    class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-0.5 font-mono-tech text-xs font-bold text-emerald-300">
+                                <button onclick="copyConexionPhone(${idx}, this)" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded text-slate-200 font-bold flex-shrink-0">Copiar</button>
+                            </div>
+
+                            <button onclick="copyConexionRotulo(${idx}, this)" class="px-3 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 text-xs font-bold transition">
+                                📋 Copiar Rótulo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.updateConexion = function(idx, field, val) {
+            appState.conexiones[idx][field] = val;
+            queueCloudPatch('conexiones', appState.conexiones);
+        };
+
+        window.updateConexionStatus = function(idx, val) {
+            appState.conexiones[idx].status = val;
+            queueCloudPatch('conexiones', appState.conexiones);
+            renderConexiones(false);
+        };
+
+        window.copyConexionVia = function(idx, btn) {
+            copyText(appState.conexiones[idx].viaValue, btn);
+        };
+
+        window.copyConexionPhone = function(idx, btn) {
+            copyText(appState.conexiones[idx].phone, btn);
+        };
+
+        window.copyConexionRotulo = function(idx, btn) {
+            const c = appState.conexiones[idx];
+            copyText(`EN DIRECTO | ${c.name.toUpperCase()}`, btn);
+        };
+
+        window.addConnectionCard = function() {
+            appState.conexiones.push({
+                id: 'conn_' + Date.now(),
+                time: '22:50 h',
+                type: 'Videollamada / Emisora',
+                name: 'Nuevo Invitado / Corresponsal',
+                bio: 'Haz clic aquí para escribir el cargo o biografía.',
+                viaLabel: 'Canal / Email / VMIX',
+                viaValue: 'correo@ejemplo.com',
+                phone: '600 00 00 00',
+                prodNotes: 'Notas de producción...',
+                status: 'Pendiente'
+            });
+            queueCloudPatch('conexiones', appState.conexiones);
+            renderConexiones(false);
+            showToast('Nueva conexión añadida y sincronizada');
+        };
+
+        window.removeConexion = function(idx) {
+            appState.conexiones.splice(idx, 1);
+            queueCloudPatch('conexiones', appState.conexiones);
+            renderConexiones(false);
+        };
+
+        // =========================================================================
+        // PESTAÑA 4: SEDES (DIRECTOS REDACTORAS + COMPARECENCIAS)
+        // =========================================================================
+        function renderSedes(skipActive = false) {
+            const grid = document.getElementById('sedes-directos-grid');
+            const activeEl = document.activeElement;
+
+            if (!(skipActive && activeEl && grid.contains(activeEl))) {
+                grid.innerHTML = (appState.sedesDirectos || []).map((s, idx) => `
+                    <div class="bg-slate-900 border-t-4 ${s.colorBorder || 'border-sky-500'} border-x border-b border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span contenteditable="true" data-array-key="sedesDirectos" data-index="${idx}" data-field="party" oninput="updateSedeDirecto(${idx}, 'party', this.innerText)" class="px-2.5 py-0.5 rounded font-extrabold text-xs uppercase ${s.colorBadge || 'bg-sky-500 text-slate-950'}">${s.party}</span>
+                                    <span contenteditable="true" data-array-key="sedesDirectos" data-index="${idx}" data-field="hq" oninput="updateSedeDirecto(${idx}, 'hq', this.innerText)" class="text-xs text-slate-300 font-semibold">${s.hq}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="toggleSedeStatus(${idx})" class="px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${
+                                        s.status === 'En antena'
+                                        ? 'bg-red-500/25 text-red-300 border-red-500/60 ring-2 ring-red-500/30'
+                                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                    }">
+                                        ${s.status === 'En antena' ? '🔴 En antena' : '🟢 Lista'}
+                                    </button>
+                                    <button onclick="removeSedeDirecto(${idx})" title="Borrar sede" class="text-slate-500 hover:text-rose-400 font-bold text-xs px-1.5 py-1 rounded">✕</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="text-[11px] uppercase font-bold text-slate-400">Redactora en directo:</div>
+                                <h3 contenteditable="true" data-array-key="sedesDirectos" data-index="${idx}" data-field="reporter" oninput="updateSedeDirecto(${idx}, 'reporter', this.innerText)" class="text-lg font-black text-white mt-0.5">${s.reporter}</h3>
+                            </div>
+
+                            <div class="bg-slate-950 border-l-2 border-slate-600 p-3 rounded-r-xl">
+                                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Frase de paso (20:05 h · Editable):</span>
+                                <div contenteditable="true" data-array-key="sedesDirectos" data-index="${idx}" data-field="cue" oninput="updateSedeDirecto(${idx}, 'cue', this.innerText)" class="text-xs text-slate-200 leading-relaxed italic">${s.cue}</div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-extrabold uppercase text-amber-300 mb-1">Titular en directo (Editable):</label>
+                                <input type="text" value="${escapeHtmlAttr(s.headline)}"
+                                    data-array-key="sedesDirectos" data-index="${idx}" data-field="headline"
+                                    oninput="updateSedeDirecto(${idx}, 'headline', this.value)"
+                                    placeholder="Escribe el titular de última hora..."
+                                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Faldón base (Editable):</label>
+                                <input type="text" value="${escapeHtmlAttr(s.faldonBase)}"
+                                    data-array-key="sedesDirectos" data-index="${idx}" data-field="faldonBase"
+                                    oninput="updateSedeDirecto(${idx}, 'faldonBase', this.value)"
+                                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono-tech font-bold text-sky-300">
+                            </div>
+                        </div>
+
+                        <button onclick="copySedeFaldonCompleto(${idx}, this)" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white font-extrabold text-xs border border-emerald-500/40 transition">
+                            📋 Copiar Faldón (${s.faldonBase} [Titular...])
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // Renderizar Comparecencias
+            const compList = document.getElementById('comparecencias-list');
+            if (skipActive && activeEl && compList.contains(activeEl)) return;
+
+            const compBadges = {
+                'En espera': 'bg-slate-800 text-slate-300 border-slate-700',
+                'Hablando ahora': 'bg-red-500/25 text-red-300 border-red-500/60',
+                'Finalizada': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            };
+
+            compList.innerHTML = (appState.comparecencias || []).map((comp, idx) => `
+                <div class="bg-slate-900 border border-slate-800 border-l-4 ${comp.accent || 'border-l-amber-400'} rounded-2xl p-4 shadow-lg grid lg:grid-cols-12 gap-3 items-center">
+                    
+                    <div class="lg:col-span-3 flex items-center justify-between lg:block gap-2">
+                        <input type="text" value="${escapeHtmlAttr(comp.party)}"
+                            data-array-key="comparecencias" data-index="${idx}" data-field="party"
+                            oninput="updateComparecencia(${idx}, 'party', this.value)"
+                            class="font-black text-sm text-white bg-slate-950/70 border border-slate-800 hover:border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1 w-full">
+                        <div class="mt-1.5 flex items-center gap-2">
+                            <select onchange="updateComparecenciaStatus(${idx}, this.value)"
+                                class="text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compBadges[comp.status] || compBadges['En espera']} cursor-pointer">
+                                ${['En espera', 'Hablando ahora', 'Finalizada'].map(st => `
+                                    <option value="${st}" ${comp.status === st ? 'selected' : ''} class="bg-slate-900 text-white">${st}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-1">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400">Texto del Faldón (Editable):</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" value="${escapeHtmlAttr(comp.faldon)}"
+                                data-array-key="comparecencias" data-index="${idx}" data-field="faldon"
+                                oninput="updateComparecencia(${idx}, 'faldon', this.value)"
+                                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono-tech font-bold text-amber-200">
+                            <button onclick="copyComparecenciaFaldon(${idx}, this)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold text-white border border-slate-700 transition flex-shrink-0">
+                                📋 Copiar Faldón
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-1">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400">URL Directo (YouTube / Streaming / Señal):</label>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+                            <input type="url" value="${escapeHtmlAttr(comp.url)}" placeholder="https://www.youtube.com/watch?v=..."
+                                data-array-key="comparecencias" data-index="${idx}" data-field="url"
+                                oninput="updateComparecencia(${idx}, 'url', this.value)"
+                                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-sky-300 font-mono-tech">
+                            <button onclick="openCustomUrl(appState.comparecencias[${idx}].url)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition flex-shrink-0">
+                                🔗 Abrir señal ↗
+                            </button>
+                            <button onclick="copyComparecenciaUrl(${idx}, this)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition flex-shrink-0">
+                                📋 Copiar URL
+                            </button>
+                            <button onclick="removeComparecencia(${idx})" title="Eliminar comparecencia" class="px-2.5 py-2 rounded-xl bg-slate-950 hover:bg-rose-950 text-slate-400 hover:text-rose-300 border border-slate-800 text-xs font-bold flex-shrink-0">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.updateSedeDirecto = function(idx, field, val) {
+            appState.sedesDirectos[idx][field] = val;
+            queueCloudPatch('sedesDirectos', appState.sedesDirectos);
+        };
+
+        window.toggleSedeStatus = function(idx) {
+            const curr = appState.sedesDirectos[idx].status;
+            appState.sedesDirectos[idx].status = curr === 'Lista' ? 'En antena' : 'Lista';
+            queueCloudPatch('sedesDirectos', appState.sedesDirectos);
+            renderSedes(false);
+        };
+
+        window.copySedeFaldonCompleto = function(idx, btn) {
+            const s = appState.sedesDirectos[idx];
+            const headline = s.headline && s.headline.trim() ? ` | ${s.headline.trim().toUpperCase()}` : '';
+            copyText(`${s.faldonBase}${headline}`, btn);
+        };
+
+        window.addSedeDirecto = function() {
+            appState.sedesDirectos.push({
+                id: 'sede_' + Date.now(),
+                party: 'PARTIDO',
+                hq: 'Sede / Punto de directo',
+                reporter: 'Nombre Redactor/a',
+                colorBorder: 'border-purple-500',
+                colorBadge: 'bg-purple-500 text-white',
+                cue: '«Conectamos ahora en directo con nuestra redacción desplazada...»',
+                headline: 'Titular en directo desde la sede',
+                faldonBase: 'DIRECTO SEDE | NOMBRE REDACTOR/A',
+                status: 'Lista'
+            });
+            queueCloudPatch('sedesDirectos', appState.sedesDirectos);
+            renderSedes(false);
+            showToast('Nueva sede añadida y sincronizada');
+        };
+
+        window.removeSedeDirecto = function(idx) {
+            appState.sedesDirectos.splice(idx, 1);
+            queueCloudPatch('sedesDirectos', appState.sedesDirectos);
+            renderSedes(false);
+        };
+
+        window.updateComparecencia = function(idx, field, val) {
+            appState.comparecencias[idx][field] = val;
+            queueCloudPatch('comparecencias', appState.comparecencias);
+        };
+
+        window.updateComparecenciaStatus = function(idx, val) {
+            appState.comparecencias[idx].status = val;
+            queueCloudPatch('comparecencias', appState.comparecencias);
+            renderSedes(false);
+        };
+
+        window.copyComparecenciaFaldon = function(idx, btn) {
+            copyText(appState.comparecencias[idx].faldon, btn);
+        };
+
+        window.copyComparecenciaUrl = function(idx, btn) {
+            copyText(appState.comparecencias[idx].url, btn);
+        };
+
+        window.addComparecencia = function() {
+            appState.comparecencias.push({
+                id: 'comp_' + Date.now(),
+                party: 'Nueva Comparecencia',
+                accent: 'border-l-purple-500',
+                faldon: 'DIRECTO | COMPARECENCIA ESPECIAL ELECTORAL 29-N',
+                url: '',
+                status: 'En espera'
+            });
+            queueCloudPatch('comparecencias', appState.comparecencias);
+            renderSedes(false);
+            showToast('Comparecencia añadida y sincronizada');
+        };
+
+        window.removeComparecencia = function(idx) {
+            appState.comparecencias.splice(idx, 1);
+            queueCloudPatch('comparecencias', appState.comparecencias);
+            renderSedes(false);
+        };
+
+        // =========================================================================
+        // RENDERIZADO COMPLETO SIN PERDER FOCO DEL ELEMENTO ACTIVO
+        // =========================================================================
+        function syncScalarElement(id, value) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (document.activeElement === el) return;
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                if (el.value !== value) el.value = value ?? '';
+            } else {
+                if (el.innerText !== value) el.innerText = value ?? '';
+            }
+        }
+
+        function renderAll() {
+            renderAllPreservingActiveElement(false);
+        }
+
+        function renderAllPreservingActiveElement(skipActive = true) {
+            syncScalarElement('hdr-station', appState.station);
+            syncScalarElement('hdr-host', appState.host);
+            syncScalarElement('hdr-title', appState.title);
+
+            syncScalarElement('t1-badge', appState.t1Badge);
+            syncScalarElement('t1-title', appState.t1Title);
+            syncScalarElement('t1-faldon', appState.t1Faldon);
+            syncScalarElement('t1-cue-label', appState.t1CueLabel);
+            syncScalarElement('t1-cue-text', appState.t1CueText);
+            syncScalarElement('t1-card1-time', appState.t1Card1Time);
+            syncScalarElement('t1-card1-title', appState.t1Card1Title);
+            syncScalarElement('t1-card1-desc', appState.t1Card1Desc);
+            syncScalarElement('t1-card2-time', appState.t1Card2Time);
+            syncScalarElement('t1-card2-title', appState.t1Card2Title);
+            syncScalarElement('t1-card2-desc', appState.t1Card2Desc);
+
+            syncScalarElement('part-title', appState.partTitle);
+            syncScalarElement('part-18-val', appState.part18Val);
+            syncScalarElement('part-18-diff', appState.part18Diff);
+            syncScalarElement('part-faldon-custom', appState.partFaldonCustom);
+
+            syncScalarElement('s1-label', appState.s1Label);
+            syncScalarElement('sondeo1-source', appState.sondeo1Source);
+            syncScalarElement('s1-maj', appState.s1Maj);
+
+            syncScalarElement('s2-label', appState.s2Label);
+            syncScalarElement('sondeo2-source', appState.sondeo2Source);
+            syncScalarElement('s2-maj', appState.s2Maj);
+
+            syncScalarElement('t2-badge', appState.t2Badge);
+            syncScalarElement('t2-title', appState.t2Title);
+            syncScalarElement('t2-faldon', appState.t2Faldon);
+            syncScalarElement('t2-cue-label', appState.t2CueLabel);
+            syncScalarElement('t2-cue-text', appState.t2CueText);
+            syncScalarElement('t2-stream-url', appState.t2StreamUrl || '');
+            syncScalarElement('escrutinio-actual-pct', appState.escrutinioActualPct);
+
+            syncScalarElement('arranque1-badge', appState.arranque1Badge);
+            syncScalarElement('arranque1-q', appState.arranque1Q);
+            syncScalarElement('arranque2-badge', appState.arranque2Badge);
+            syncScalarElement('arranque2-q', appState.arranque2Q);
+            syncScalarElement('studio-notes', appState.studioNotes || '');
+
+            renderSondeos(skipActive);
+            renderEscrutinio(skipActive);
+            renderMapaNoche(skipActive);
+            renderContertulios(skipActive);
+            renderTemas(skipActive);
+            renderConexiones(skipActive);
+            renderSedes(skipActive);
+        }
+
+        // =========================================================================
+        // EXPORTAR JSON Y RESTAURAR GUION ORIGINAL EN NUBE (CON MODAL)
+        // =========================================================================
+        window.exportJSON = function() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const now = new Date();
+            const stamp = `${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}`;
+            a.href = url;
+            a.download = `pauta_29N_${currentRoomId}_${stamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Copia JSON exportada');
+        };
+
+        window.openResetModal = function() {
+            document.getElementById('reset-modal-room').textContent = currentRoomId;
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeResetModal = function() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.executeCloudReset = async function() {
+            closeResetModal();
+            appState = JSON.parse(JSON.stringify(defaultData));
+            renderAll();
+            if (db && currentUser) {
+                try {
+                    const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pautas_29n', currentRoomId);
+                    await setDoc(roomDocRef, {
+                        ...appState,
+                        _updatedAt: Date.now(),
+                        _updatedBy: clientSessionId
+                    });
+                    showToast('Guion original restaurado en todos los ordenadores');
+                } catch (err) {
+                    console.error('Error restaurando en la nube:', err);
+                    showToast('Error al restaurar en la nube');
+                }
+            } else {
+                showToast('Guion original restaurado en local');
+            }
+        };
+
+        // =========================================================================
+        // UTILIDADES (RELOJ, PESTAÑAS, PORTAPAPELES, ESCAPE HTML)
+        // =========================================================================
+        function escapeHtmlAttr(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('live-clock').textContent = `${hh}:${mm}:${ss}`;
+
+            const options = { weekday: 'short', day: 'numeric', month: 'short' };
+            document.getElementById('live-date').textContent = now.toLocaleDateString('es-ES', options).toUpperCase();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        window.switchTab = function(tabId) {
+            ['guion', 'estudio', 'conexiones', 'sedes'].forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabId) {
+                    section.classList.remove('hidden');
+                    btn.className = 'tab-btn px-4 sm:px-6 py-3 rounded-t-xl font-extrabold text-xs sm:text-sm tracking-wide uppercase flex items-center gap-2 border-t-2 border-x border-sky-400 bg-slate-900 text-white shadow-lg';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'tab-btn px-4 sm:px-6 py-3 rounded-t-xl font-bold text-xs sm:text-sm tracking-wide uppercase flex items-center gap-2 border-t-2 border-x border-transparent bg-slate-950/60 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50';
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.copyText = function(text, btnElement = null) {
+            if (!text || !text.trim()) {
+                showToast('Campo vacío, nada que copiar');
+                return;
+            }
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copiado: "${text.length > 52 ? text.substring(0, 52) + '...' : text}"`);
+                if (btnElement) {
+                    const origHtml = btnElement.innerHTML;
+                    btnElement.innerHTML = '✅ ¡Copiado!';
+                    btnElement.classList.add('ring-2', 'ring-emerald-400');
+                    setTimeout(() => {
+                        btnElement.innerHTML = origHtml;
+                        btnElement.classList.remove('ring-2', 'ring-emerald-400');
+                    }, 1300);
+                }
+            } catch (err) {
+                showToast('No se pudo copiar');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        window.showToast = function(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2300);
+        };
+
+        window.openCustomUrl = function(rawUrl) {
+            let url = (rawUrl || '').trim();
+            if (!url) {
+                showToast('Pega primero un enlace válido');
+                return;
+            }
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        };
+
+        // Arranque
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
